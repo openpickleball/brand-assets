@@ -4,7 +4,9 @@ Logos, colors, fonts, and images for OPEN, the Open Pickleball Evaluation Networ
 
 ## Before you use anything here
 
-The OPEN name and logo are not covered by an open license. See [How OPEN is licensed](https://github.com/openpickleball/.github/blob/main/LICENSING.md). Use of the name and logo needs permission until brand guidelines are published here. If you are not sure, ask first.
+The OPEN name and logo are not covered by an open license. Using them needs permission until brand guidelines are published here ([#2](https://github.com/openpickleball/brand-assets/issues/2)). If you are not sure, ask first by opening an issue.
+
+The horizon artwork is under CC BY 4.0, and the fonts are under the SIL Open Font License. [LICENSE.md](LICENSE.md) says which terms apply to each file. See also [how OPEN is licensed](https://github.com/openpickleball/.github/blob/main/LICENSING.md).
 
 Only say what is true today. No OPEN rating is live yet, so do not present anything as an OPEN rating.
 
