@@ -1,0 +1,9 @@
+{
+  "name": "open-promo-tools",
+  "private": true,
+  "type": "module",
+  "description": "Render tooling for the OPEN promo content. See ../promo/README.md.",
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

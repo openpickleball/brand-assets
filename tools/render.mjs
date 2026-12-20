@@ -1,0 +1,115 @@
+import { chromium } from 'playwright-core';
+import fs from 'fs';
+import path from 'path';
+import os from 'os';
+import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
+
+// Renders the drafts in drafts/ to PNG and MP4 files in promo/.
+// Usage: node tools/render.mjs images | story | ivory | black
+//   images  the 8 PNG posts and carousel slides (1080x1350)
+//   story   the two 9:16 reveal videos (1080x1920, 9 s)
+//   ivory   the 16:9 YouTube video, light theme (1920x1080, 75 s)
+//   black   the 16:9 YouTube video, dark theme
+// Needs ffmpeg on PATH and a Chromium browser. Set CHROME_PATH to override the browser.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = `${ROOT}/promo`;
+const TMP = process.env.FRAMES_DIR || path.join(os.tmpdir(), 'open-promo-frames');
+const EDGE = process.env.CHROME_PATH || [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+].find(p => fs.existsSync(p));
+if (!EDGE) throw new Error('No Chromium browser found. Set CHROME_PATH.');
+const FPS = 30;
+const mode = process.argv[2];
+fs.mkdirSync(OUT, { recursive: true });
+
+function encode(dir, out) {
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', `${dir}/%05d.png`,
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', '-preset', 'slow', '-movflags', '+faststart', out]);
+}
+
+const browser = await chromium.launch({ executablePath: EDGE, headless: true });
+
+if (mode === 'images') {
+  const page = await browser.newPage({ viewport: { width: 1300, height: 1500 } });
+  await page.goto(`file://${ROOT}/drafts/open-promo-drafts.html`);
+  await page.evaluate(() => { document.querySelectorAll('.frame').forEach(f => f.style.zoom = 1); return document.fonts.ready; });
+  const posts = await page.$$('.post');
+  const names = ['post-black', 'post-ivory', 'carousel-ivory-1', 'carousel-ivory-2', 'carousel-ivory-3',
+                 'carousel-black-1', 'carousel-black-2', 'carousel-black-3'];
+  if (posts.length !== names.length) throw new Error('expected 8 posts, got ' + posts.length);
+  for (let i = 0; i < posts.length; i++) {
+    await posts[i].screenshot({ path: `${OUT}/${names[i]}-1080x1350.png` });
+    console.log('image', names[i]);
+  }
+}
+
+if (mode === 'story') {
+  for (const [id, name] of [['d', 'reveal-ivory'], ['d2', 'reveal-black']]) {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 2000 } });
+    await page.goto(`file://${ROOT}/drafts/open-promo-drafts.html`);
+    await page.evaluate(({ id }) => {
+      document.querySelectorAll('.frame').forEach(f => f.style.zoom = 1);
+      document.querySelectorAll('.story').forEach(s => { if (s.id !== id) s.closest('.row').style.display = 'none'; });
+      document.querySelectorAll('h2, h1, p.note, .post').forEach(e => e.style.display = 'none');
+      const el = document.getElementById(id);
+      el.replaceWith(el.cloneNode(true));
+      return document.fonts.ready;
+    }, { id });
+    const dir = `${TMP}/${name}`;
+    fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+    await page.evaluate(({ id }) => {
+      const el = document.getElementById(id);
+      window.__anims = document.getAnimations().filter(a => el.contains(a.effect.target));
+      window.__anims.forEach(a => a.pause());
+    }, { id });
+    const el = await page.$('#' + id);
+    const frames = FPS * 9;
+    for (let f = 0; f < frames; f++) {
+      await page.evaluate(ms => window.__anims.forEach(a => { a.currentTime = ms; }), (f / FPS) * 1000);
+      await el.screenshot({ path: `${dir}/${String(f).padStart(5, '0')}.png` });
+    }
+    encode(dir, `${OUT}/${name}-1080x1920.mp4`);
+    console.log('story', name);
+    await page.close();
+  }
+}
+
+if (mode === 'ivory' || mode === 'black') {
+  const page = await browser.newPage({ viewport: { width: 2000, height: 1200 } });
+  await page.goto(`file://${ROOT}/drafts/open-promo-youtube.html`);
+  await page.evaluate(theme => {
+    playing = false;
+    const st = document.getElementById('stage');
+    st.classList.toggle('dark', theme === 'black'); st.classList.toggle('ivory', theme !== 'black');
+    return document.fonts.ready;
+  }, mode);
+  const total = await page.evaluate(() => total);
+  const dir = `${TMP}/youtube-${mode}`;
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const el = await page.$('#stage');
+  const frames = Math.floor(total * FPS);
+  let cur = -1;
+  for (let f = 0; f < frames; f++) {
+    const t = f / FPS;
+    const info = await page.evaluate(t => { let i = 0; while (i < starts.length - 1 && t >= starts[i + 1]) i++; return { i, start: starts[i] }; }, t);
+    if (info.i !== cur) {
+      cur = info.i;
+      await page.evaluate(i => {
+        seek(starts[i]); void document.body.offsetWidth;
+        const st = document.getElementById('stage');
+        window.__anims = document.getAnimations().filter(a => a.effect && a.effect.target && st.contains(a.effect.target));
+        window.__anims.forEach(a => a.pause());
+      }, cur);
+    }
+    await page.evaluate(ms => window.__anims.forEach(a => { try { a.currentTime = ms; } catch (e) {} }), (t - info.start) * 1000);
+    await el.screenshot({ path: `${dir}/${String(f).padStart(5, '0')}.png` });
+    if (f % 150 === 0) console.log(mode, f, '/', frames);
+  }
+  encode(dir, `${OUT}/youtube-${mode}-1920x1080.mp4`);
+  console.log('youtube', mode, 'done');
+}
+
+await browser.close();
