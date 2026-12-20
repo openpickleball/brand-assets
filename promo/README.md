@@ -19,7 +19,7 @@ The copy comes from the public site (openpb.org). If the site's copy changes, ch
 | `promo/reveal-*-with-score.mp4` | 9 s vertical reveal video with music, 1080 x 1920, black and ivory. For Reels, Shorts and TikTok |
 | `promo/youtube-*-with-score.mp4` | 75 s explainer with music, 1920 x 1080, black and ivory |
 | `promo/reveal-*.mp4`, `promo/youtube-*.mp4` | The same videos without sound (masters) |
-| `promo/audio/` | Three score options as MP3, each in a 75 s and a 9 s length |
+| `promo/audio/` | Six score options as MP3, each in a 75 s and a 9 s length, with the music [license](audio/LICENSE.md) (CC BY 4.0) |
 | `promo/music-previews/` | Ivory videos with each score option attached, for comparing |
 | `drafts/` | The editable sources (HTML) and `build.py` |
 | `tools/` | Render and music scripts, and `mux-score.sh` |
@@ -120,7 +120,7 @@ These were checked by loudness and level measurements only. Listen before choosi
 ## Rights and licensing of the music
 
 - The scores are generated from code (`tools/music.py`). They use no samples, no recordings and no third-party music, and they copy no existing melody. "Inspired by" a style (for example a game's light, bouncy feel) means the instruments and mood, never a tune, a sound effect or a name. Do not describe the music as being from or like a specific game or brand when posting.
-- The tracks were not composed by a human, so copyright protection for them is uncertain in some countries (in the US, purely machine-generated work may not qualify). In practice this means nobody else holds rights in them, and OPEN may find it hard to stop others reusing them. If you want them to have a clear license, pick one (for example CC BY or CC0) and state it in this README.
+- The tracks were not composed by a human, so copyright protection for them is uncertain in some countries (in the US, purely machine-generated work may not qualify). In practice this means nobody else holds rights in them, and OPEN may find it hard to stop others reusing them. To give them a clear license anyway, the music is offered under CC BY 4.0. See [audio/LICENSE.md](audio/LICENSE.md) for what it covers and how to credit. The OPEN name and logo are not part of that license.
 - Platforms' automatic copyright systems can wrongly flag any audio. If a video is flagged, dispute it and point to this repository, where the code that generated the track is public.
 - This is practical guidance, not legal advice. For a final brand track, use a licensed or commissioned piece with a written license.
 
