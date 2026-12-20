@@ -71,7 +71,13 @@ if (mode === 'channel') {
     }
   }
   await bp.close();
-  console.log('channel logo and banner');
+  // Thumbnail: 1280 x 720, ivory.
+  const tp = await browser.newPage({ viewport: { width: 1400, height: 800 } });
+  await tp.goto(`file://${ROOT}/drafts/open-promo-youtube-thumbnail.html`);
+  await tp.evaluate(() => document.fonts.ready);
+  await (await tp.$('#thumb')).screenshot({ path: `${dir0}/youtube-thumbnail-ivory-1280x720.png` });
+  await tp.close();
+  console.log('channel logo, banner and thumbnail');
 }
 
 if (mode === 'story') {
