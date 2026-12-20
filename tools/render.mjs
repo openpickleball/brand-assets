@@ -48,6 +48,7 @@ if (mode === 'images') {
 }
 
 if (mode === 'channel') {
+  const dir0 = `${OUT}/youtube-channel`; fs.mkdirSync(dir0, { recursive: true });
   // YouTube channel logo: 800x800 and a 1600x1600 high-resolution copy, plus a circle-crop preview.
   const dir = `${OUT}/youtube-channel`; fs.mkdirSync(dir, { recursive: true });
   for (const [scale, name] of [[1, '800x800'], [2, '1600x1600']]) {
@@ -59,7 +60,18 @@ if (mode === 'channel') {
     if (scale === 1) await (await page.$('#preview')).screenshot({ path: `${TMP}-channel-circle-preview.png`, omitBackground: true });
     await ctx.close();
   }
-  console.log('channel logo');
+  // Banner: 2560 x 1440, black and ivory. A second pass draws the safe-area guide, for checking only.
+  const bp = await browser.newPage({ viewport: { width: 2700, height: 3100 } });
+  for (const guides of [false, true]) {
+    await bp.goto(`file://${ROOT}/drafts/open-promo-youtube-banner.html${guides ? '?guides' : ''}`);
+    await bp.evaluate(() => document.fonts.ready);
+    for (const t of ['black', 'ivory']) {
+      const out = guides ? `${TMP}-channel-banner-${t}-guides.png` : `${dir0}/youtube-channel-banner-${t}-2560x1440.png`;
+      await (await bp.$('#banner-' + t)).screenshot({ path: out });
+    }
+  }
+  await bp.close();
+  console.log('channel logo and banner');
 }
 
 if (mode === 'story') {

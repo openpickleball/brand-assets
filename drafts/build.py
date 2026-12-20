@@ -9,6 +9,7 @@ PAIRS = [
     ("index.html", "open-promo-drafts.html"),
     ("youtube.html", "open-promo-youtube.html"),
     ("youtube-logo.html", "open-promo-youtube-logo.html"),
+    ("youtube-banner.html", "open-promo-youtube-banner.html"),
 ]
 MIME = {"woff2": "font/woff2", "svg": "image/svg+xml", "jpg": "image/jpeg"}
 

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>OPEN YouTube channel banner</title>
+<style>
+@font-face{font-family:"Krona One";src:url(../fonts/krona-one-latin.woff2);font-weight:400}
+@font-face{font-family:"Instrument Sans";src:url(../fonts/instrument-sans-latin-var.woff2);font-weight:400 700}
+*{box-sizing:border-box;margin:0}
+body{background:#1a1a1a;padding:30px;display:flex;flex-direction:column;gap:30px;width:2620px}
+/* YouTube banner: 2560 x 1440. Phones and desktops show only the center strip, 1546 x 423
+   (x 507 to 2053, y 508 to 931), so every word sits inside it. The ball is for TV screens,
+   which show the whole image, with only a hint of its top edge in the strip. */
+.banner{width:2560px;height:1440px;position:relative;overflow:hidden;background:var(--bgc);color:var(--fg)}
+.black{--bgc:#000;--fg:#fff;--muted:#bdbdbd;--faint:#8a8a8a}
+.ivory{--bgc:#f7f3e8;--fg:#17150f;--muted:#4d493f;--faint:#6c6658}
+.ball{position:absolute;left:0;right:0;top:0;height:1440px;background:url(../images/horizon-wide-3840.jpg) center 445px/2560px auto no-repeat}
+.ivory .ball{filter:url(#ball-green);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3840' height='1920' viewBox='0 0 3840 1920'%3E%3Ccircle cx='1813.7' cy='4291.3' r='3521.9'/%3E%3C/svg%3E") center 445px/2560px auto no-repeat}
+.fade{position:absolute;left:0;right:0;bottom:0;height:520px;background:linear-gradient(rgba(0,0,0,0),var(--bgc) 92%)}
+.ivory .fade{background:linear-gradient(rgba(247,243,232,0),var(--bgc) 92%)}
+.fadetop{position:absolute;left:0;right:0;top:365px;height:140px;background:linear-gradient(var(--bgc),rgba(0,0,0,0))}
+.ivory .fadetop{background:linear-gradient(var(--bgc),rgba(247,243,232,0))}
+.group{position:absolute;left:0;right:0;top:572px;display:flex;flex-direction:column;align-items:center;gap:34px}
+.brand{display:flex;align-items:center;gap:40px;font-family:"Krona One";font-size:128px;letter-spacing:.1em;line-height:1}
+.brand img{width:150px;height:150px}
+.head{font-family:"Instrument Sans";font-weight:500;font-size:68px;letter-spacing:-.025em;line-height:1}
+.full{font-family:"Instrument Sans";font-size:26px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.black .m-ink,.ivory .m-white{display:none}
+.guide{display:none;position:absolute;left:507px;top:508px;width:1546px;height:423px;border:3px dashed #ff3b30}
+body.guides .guide{display:block}
+</style></head><body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><filter id="ball-green" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.039 0.176 0.314 0.451 0.588 0.729"/><feFuncG type="table" tableValues="0.047 0.218 0.388 0.559 0.729 0.831"/><feFuncB type="table" tableValues="0.020 0.044 0.069 0.093 0.118 0.275"/></feComponentTransfer></filter></svg>
+
+<div class="banner black" id="banner-black">
+ <div class="ball"></div><div class="fadetop"></div><div class="fade"></div>
+ <div class="group">
+  <div class="brand"><img class="m-white" src="../logo/open-mark-white.svg" alt=""><img class="m-ink" src="../logo/open-mark-ink.svg" alt="">OPEN</div>
+  <div class="head">Your pickleball rating, always free.</div>
+  <div class="full">Open Pickleball Evaluation Network</div>
+ </div>
+ <div class="guide"></div>
+</div>
+
+<div class="banner ivory" id="banner-ivory">
+ <div class="ball"></div><div class="fadetop"></div><div class="fade"></div>
+ <div class="group">
+  <div class="brand"><img class="m-white" src="../logo/open-mark-white.svg" alt=""><img class="m-ink" src="../logo/open-mark-ink.svg" alt="">OPEN</div>
+  <div class="head">Your pickleball rating, always free.</div>
+  <div class="full">Open Pickleball Evaluation Network</div>
+ </div>
+ <div class="guide"></div>
+</div>
+<script>if(location.search.includes('guides'))document.body.classList.add('guides')</script>
+</body></html>
