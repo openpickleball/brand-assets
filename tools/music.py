@@ -333,6 +333,8 @@ def arrange_beats(total, chords, short, bpm, groove):
                (55, 67, 5), (67, 71, 6), (71, 75, 0)]
         hits = [2.4, 7, 15, 26, 38, 55, 67]
         risers = [(0.0, 2.4), (6.0, 7), (14.2, 15), (25.0, 26), (37.2, 38), (54.0, 55), (64.5, 67)]
+    if groove == 'bounce':
+        sec[0] = (0, sec[0][1], 1)
     def level(t):
         for s0, e0, lv in sec:
             if s0 <= t < e0: return lv
@@ -397,6 +399,8 @@ def arrange_beats(total, chords, short, bpm, groove):
         i += 1
     # accents on scene changes
     for k, h in enumerate(hits):
+        if groove == 'bounce' and k == 0:
+            continue
         if groove == 'bounce':
             put(dry, triangle_hit(1.0 if k < len(hits) - 1 else 1.3), h, 0.8)
             put(dry, kick(0.6), h, 0.7); kicks.append(h)
