@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>OPEN YouTube draft</title>
+<style>
+@font-face{font-family:"Krona One";src:url(../fonts/krona-one-latin.woff2);font-weight:400}
+@font-face{font-family:"Instrument Sans";src:url(../fonts/instrument-sans-latin-var.woff2);font-weight:400 700}
+*{box-sizing:border-box;margin:0}
+body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padding:24px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:13px}
+.bar button{background:#fff;color:#000;border:0;padding:7px 14px;border-radius:99px;font:600 13px "Instrument Sans";cursor:pointer}
+.bar button.ghost{background:#333;color:#ddd}
+.bar .t{color:#999;min-width:90px}
+#wrap{position:relative;transform-origin:top left}
+.stage{width:1920px;height:1080px;position:relative;overflow:hidden;background:var(--bgc);color:var(--fg)}
+.stage.dark{--bgc:#000;--fg:#fff;--muted:#bdbdbd;--faint:#8a8a8a;--line:#3d3d3d}
+.stage.ivory{--bgc:#f7f3e8;--fg:#17150f;--muted:#4d493f;--faint:#6c6658;--line:#d8d1bf}
+.stage.dark .m-ink,.stage.ivory .m-white{display:none}
+
+.hdr{position:absolute;left:96px;top:72px;z-index:5;display:flex;align-items:center;gap:24px;font-family:"Krona One";font-size:44px;letter-spacing:.1em;line-height:1}
+.hdr img{width:70px;height:70px}
+.full{position:absolute;right:96px;bottom:68px;z-index:5;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.55}
+
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s .7s}
+.scene.on{opacity:1;visibility:visible;transition:opacity .7s ease}
+.in{opacity:0;transform:translateY(18px)}
+.scene.on .in{opacity:1;transform:none;transition:opacity 1s ease var(--d,0s),transform 1s ease var(--d,0s)}
+
+.kicker{position:absolute;left:96px;top:230px;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.head{position:absolute;left:96px;font-weight:500;letter-spacing:-.025em;line-height:1.03;text-wrap:balance}
+.sub{position:absolute;left:96px;font-size:44px;line-height:1.35;color:var(--muted);max-width:1250px}
+
+/* ball */
+.ball{position:absolute;left:0;right:0;bottom:0;height:64%;background:url(../images/horizon-wide-3840.jpg) center bottom/100% auto no-repeat}
+.ball::after{content:'';position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(transparent,var(--bgc) 92%)}
+.stage.ivory .ball{filter:url(#ball-green);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3840' height='1920' viewBox='0 0 3840 1920'%3E%3Ccircle cx='1813.7' cy='4291.3' r='3521.9'/%3E%3C/svg%3E") center bottom/100% auto no-repeat}
+.ballwrap{position:absolute;inset:0}
+.ballwrap::after{content:'';position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(transparent,var(--bgc) 90%);z-index:1}
+.ball::after{display:none}
+#s1 .ballwrap,#s8 .ballwrap{transform:translateY(130px)}
+.scene.on .ballwrap{animation:rise 5s cubic-bezier(.22,.7,.2,1) both}
+@keyframes rise{from{transform:translateY(600px)}to{transform:translateY(130px)}}
+
+/* steps */
+.steps{position:absolute;left:96px;right:96px;top:380px;display:grid;grid-template-columns:repeat(3,1fr);gap:64px}
+.step{border-top:2px solid var(--line);padding-top:28px}
+.step .n{font-size:26px;letter-spacing:.14em;color:var(--faint);margin-bottom:22px}
+.step h3{font-size:68px;font-weight:500;letter-spacing:-.025em;line-height:1.08;margin-bottom:20px}
+.step p{font-size:38px;line-height:1.4;color:var(--muted)}
+.note{position:absolute;left:96px;bottom:68px;font-size:30px;color:var(--faint);max-width:1000px;line-height:1.4}
+
+/* ruled rows */
+.rows{position:absolute;left:96px;right:96px;top:300px}
+.row{display:grid;grid-template-columns:700px 1fr;align-items:baseline;gap:48px;border-top:2px solid var(--line);padding:26px 0 26px}
+.row h3{font-size:54px;font-weight:500;letter-spacing:-.025em}
+.row p{font-size:34px;line-height:1.38;color:var(--muted)}
+.rows.tight .row{padding:16px 0}
+
+/* done / next */
+.cols{position:absolute;left:96px;right:96px;top:520px;display:grid;grid-template-columns:1fr 1fr;gap:96px}
+.cols h4{font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:400;border-bottom:2px solid var(--line);padding-bottom:18px;margin-bottom:8px}
+.cols li{list-style:none;font-size:34px;line-height:1.3;padding:13px 0;border-bottom:1px solid var(--line)}
+.cols ul{margin:0;padding:0}
+
+.big{font-size:84px}
+.cta{position:absolute;inset:0;display:none}
+.cta-a{display:block}
+.arrow{display:inline-block;animation:nudge 1.8s ease-in-out infinite}
+.arrow svg{display:block;width:100%;height:auto}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(22px)}}
+@keyframes nudgeY{0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}}
+.ctr{text-align:center;left:0;right:0}
+.sub.ctr{max-width:none}
+.pill{display:inline-flex;align-items:center;gap:36px;background:var(--fg);color:var(--bgc);border-radius:999px;padding:40px 90px;font-size:80px;font-weight:500;letter-spacing:-.025em}
+.pill .arrow{width:90px}
+.url{font-size:72px;font-weight:500;letter-spacing:-.025em}
+</style></head><body>
+<div class="bar">
+ <button id="pp">Pause</button><button class="ghost" id="rs">Restart</button>
+ <button class="ghost" id="th">Switch to black</button>
+ <span class="t" id="tm">0:00 / 1:20</span><span id="sc" style="display:flex;gap:6px"></span>
+</div>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><filter id="ball-green" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.039 0.176 0.314 0.451 0.588 0.729"/><feFuncG type="table" tableValues="0.047 0.218 0.388 0.559 0.729 0.831"/><feFuncB type="table" tableValues="0.020 0.044 0.069 0.093 0.118 0.275"/></feComponentTransfer></filter></svg>
+
+<div id="box"><div id="wrap"><div class="stage ivory" id="stage">
+ <div class="hdr"><img class="m-white" src="../logo/open-mark-white.svg" alt=""><img class="m-ink" src="../logo/open-mark-ink.svg" alt="">OPEN</div>
+ <div class="full">Open Pickleball<br>Evaluation Network</div>
+
+ <!-- 1 hook -->
+ <section class="scene" id="s1" data-dur="7" data-name="Hook">
+  <div class="ballwrap"><div class="ball"></div></div>
+  <div class="head in" style="top:220px;font-size:150px;--d:2.4s">Your pickleball rating,<br>always free.</div>
+ </section>
+
+ <!-- 2 what -->
+ <section class="scene" id="s2" data-dur="8" data-name="What it is">
+  <div class="kicker in">What is OPEN</div>
+  <div class="head in" style="top:330px;font-size:120px;max-width:1500px;--d:.4s">A free, open-source pickleball rating system.</div>
+  <div class="sub in" style="top:700px;--d:2.4s">Built by volunteers. No paywall, no subscriptions, no ads.</div>
+ </section>
+
+ <!-- 3 how -->
+ <section class="scene" id="s3" data-dur="11" data-name="How it works">
+  <div class="kicker in">How it works</div>
+  <div class="steps">
+   <div class="step in" style="--d:.5s"><div class="n">1</div><h3>You play.</h3><p>Record the match. Both teams confirm the score.</p></div>
+   <div class="step in" style="--d:3s"><div class="n">2</div><h3>Open code rates it.</h3><p>The same public code runs for every player.</p></div>
+   <div class="step in" style="--d:5.5s"><div class="n">3</div><h3>You see your rating.</h3><p>Free to check, follow and download.</p></div>
+  </div>
+ </section>
+
+ <!-- 4 promises -->
+ <section class="scene" id="s4" data-dur="12" data-name="Promises">
+  <div class="kicker in">Our promises</div>
+  <div class="rows tight" style="top:300px">
+   <div class="row in" style="--d:.4s"><h3>Free, forever.</h3><p>No paid tiers. No ads.</p></div>
+   <div class="row in" style="--d:2.2s"><h3>Open.</h3><p>The code is public for anyone to read.</p></div>
+   <div class="row in" style="--d:4s"><h3>No one controls it.</h3><p>Not even the founder.</p></div>
+   <div class="row in" style="--d:5.8s"><h3>Your data goes with you.</h3><p>Download it any time.</p></div>
+   <div class="row in" style="--d:7.6s"><h3>One standard.</h3><p>The same published rules everywhere.</p></div>
+  </div>
+ </section>
+
+ <!-- 5 nothing to give up -->
+ <section class="scene" id="s5" data-dur="7" data-name="Nothing to give up">
+  <div class="kicker in">Nothing to give up</div>
+  <div class="head in" style="top:330px;font-size:130px;--d:.4s">Keep your<br>current rating.</div>
+  <div class="sub in" style="top:700px;--d:2.2s">Send your matches to OPEN and every other rating you use.</div>
+ </section>
+
+ <!-- 6 where we are -->
+ <section class="scene" id="s6" data-dur="10" data-name="Where we are">
+  <div class="kicker in">Where we are</div>
+  <div class="head in" style="top:280px;font-size:92px;max-width:1600px;--d:.4s">The app is open to players.<br>No OPEN rating is live yet.</div>
+  <div class="sub in" style="top:530px;font-size:38px;--d:1.6s">Ratings in the app today are demonstrations.</div>
+  <div class="cols" style="top:620px">
+   <div class="in" style="--d:3s"><h4>Done</h4><ul><li>Rating engine built</li><li>Code published on GitHub</li><li>Charter published</li></ul></div>
+   <div class="in" style="--d:5s"><h4>Next</h4><ul><li>Publish the first rating rules</li><li>Test on real matches, publish the accuracy</li><li>Seat OPEN's first board</li></ul></div>
+  </div>
+ </section>
+
+ <!-- 7 involved -->
+ <section class="scene" id="s7" data-dur="12" data-name="Get involved">
+  <div class="kicker in">Get involved</div>
+  <div class="head in" style="top:300px;font-size:92px;--d:.3s">Be part of it from the start.</div>
+  <div class="rows tight" style="top:500px">
+   <div class="row in" style="--d:1.6s"><h3>Players</h3><p>Sign up and record your matches.</p></div>
+   <div class="row in" style="--d:3.4s"><h3>Organizers and apps</h3><p>Send us your match results.</p></div>
+   <div class="row in" style="--d:5.2s"><h3>Developers</h3><p>Read the code and help on GitHub.</p></div>
+   <div class="row in" style="--d:7s"><h3>Everyone else</h3><p>Help us shape it, and follow along.</p></div>
+  </div>
+ </section>
+
+ <!-- 8 call to action -->
+ <section class="scene" id="s8" data-dur="8" data-name="End">
+  <div class="cta cta-a">
+   <div class="kicker in" style="top:360px;--d:.4s">Want to know more?</div>
+   <div class="in" style="position:absolute;left:96px;top:430px;display:flex;align-items:center;gap:60px;--d:1.2s"><span style="font-size:230px;font-weight:500;letter-spacing:-.04em;line-height:1">openpb.org</span><span class="arrow" style="width:190px"><svg viewBox="0 0 100 60"><path d="M5 30H90M65 8l25 22-25 22" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+   <div class="sub in" style="top:760px;--d:2.6s">Get updates. Join in. Help build it.</div>
+  </div>
+ </section>
+</div></div></div>
+
+<script>
+const stage=document.getElementById('stage'),wrap=document.getElementById('wrap'),box=document.getElementById('box');
+const scenes=[...document.querySelectorAll('.scene')];
+const durs=scenes.map(s=>+s.dataset.dur), total=durs.reduce((a,b)=>a+b,0);
+const starts=durs.map((d,i)=>durs.slice(0,i).reduce((a,b)=>a+b,0));
+let t=0,playing=true,last=performance.now(),cur=-1;
+function fit(){const k=Math.min(1,(innerWidth-48)/1920);wrap.style.transform='scale('+k+')';box.style.width=1920*k+'px';box.style.height=1080*k+'px'}
+addEventListener('resize',fit);fit();
+function show(i){if(i===cur)return;scenes.forEach((s,j)=>{if(j===i){s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}else s.classList.remove('on')});cur=i;document.querySelectorAll('#sc button').forEach((b,j)=>b.style.opacity=j===i?1:.5)}
+function seek(x){t=Math.max(0,Math.min(total-.01,x));cur=-1;show(idx())}
+function idx(){let i=0;while(i<scenes.length-1&&t>=starts[i+1])i++;return i}
+function fmt(x){x=Math.floor(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.className='ghost';b.textContent=(i+1)+' '+s.dataset.name;b.onclick=()=>seek(starts[i]);document.getElementById('sc').appendChild(b)});
+function tick(n){const dt=(n-last)/1000;last=n;if(playing){t+=dt;if(t>=total)t=total-.01,playing=false,pp.textContent='Play'}show(idx());tm.textContent=fmt(t)+' / '+fmt(total);requestAnimationFrame(tick)}
+const pp=document.getElementById('pp'),tm=document.getElementById('tm');
+pp.onclick=()=>{if(t>=total-.02)seek(0);playing=!playing;pp.textContent=playing?'Pause':'Play'};
+document.getElementById('rs').onclick=()=>{seek(0);playing=true;pp.textContent='Pause'};
+document.getElementById('th').onclick=e=>{const d=stage.classList.contains('dark');stage.classList.toggle('dark',!d);stage.classList.toggle('ivory',d);e.target.textContent=d?'Switch to black':'Switch to ivory'};
+requestAnimationFrame(tick);
+</script></body></html>
