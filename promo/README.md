@@ -99,7 +99,7 @@ The scores are original, synthesized by `tools/music.py` (D and E add synthesize
 | C · Keys | Warm electric-piano chords, soft bass and a light shaker. Relaxed and polished |
 | D · Drive | 120 bpm. Four-on-the-floor kick, claps, bass and bright plucks, with risers and hits on the scene changes. The most energetic |
 | E · Groove | 90 bpm. A swung, laid-back beat with syncopated bass and warm keys stabs. Rhythmic but relaxed |
-| F · Bounce | 120 bpm. Bright and playful: marimba, bouncy bass, finger snaps, shaker and bongos, with a little marimba run into each scene change. Inspired by the light, friendly feel of casual sports-game music, with an original tune |
+| F · Bounce | 120 bpm. Playful but polished: warm marimba, bouncy bass, soft finger snaps, shaker and bongos, with a little marimba run into each later scene change. A brighter earlier take is kept as `option-f-bounce-bright`. Inspired by the light, friendly feel of casual sports-game music, with an original tune |
 
 ```bash
 # regenerate one option (a to e) at both lengths

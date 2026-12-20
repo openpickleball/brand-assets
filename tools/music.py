@@ -54,18 +54,18 @@ def bell(freq, dur=6.0, vel=1.0, pan=0.5):
     return y * (1 - pan) * 1.4, y * pan * 1.4
 
 
-def reverb_ir(sec=3.6):
+def reverb_ir(sec=3.6, lp=4200):
     n = int(sec * SR); t = np.arange(n) / SR
     out = []
     for _ in range(2):
         ir = rng.standard_normal(n) * np.exp(-t / 0.9)
-        ir = lowpass(ir, 4200)
+        ir = lowpass(ir, lp)
         ir[: int(0.012 * SR)] *= np.linspace(0, 1, int(0.012 * SR))
         out.append(ir / np.sqrt(np.sum(ir ** 2)))
     return out
 
 
-def render(total, chords, bells, out, fade_out=3.0, pad_gain=0.5, bell_gain=0.42, fade_in=1.5, bell_fn=None, extra=None, dry_extra=None, rev=0.55):
+def render(total, chords, bells, out, fade_out=3.0, pad_gain=0.5, bell_gain=0.42, fade_in=1.5, bell_fn=None, extra=None, dry_extra=None, rev=0.55, ir_lp=4200, master_lp=None):
     bell_fn = bell_fn or bell
     n = int(total * SR)
     padL = np.zeros(n); padR = np.zeros(n)
@@ -91,13 +91,16 @@ def render(total, chords, bells, out, fade_out=3.0, pad_gain=0.5, bell_gain=0.42
     dry = np.stack([padL * pad_gain / 6 + bl * bell_gain, padR * pad_gain / 6 + br * bell_gain])
     if extra is not None:
         dry = dry + extra[:, :n]
-    irl, irr = reverb_ir()
+    irl, irr = reverb_ir(lp=ir_lp)
     wetL = signal.fftconvolve(dry[0], irl)[:n]; wetR = signal.fftconvolve(dry[1], irr)[:n]
     mix = np.stack([dry[0] * 0.72 + wetL * rev, dry[1] * 0.72 + wetR * rev])
     if dry_extra is not None:
         mix = mix + dry_extra[:, :n]
     b, a = signal.butter(2, 32 / (SR / 2), 'high')
     mix = signal.lfilter(b, a, mix, axis=1)
+    if master_lp:
+        b, a = signal.butter(2, master_lp / (SR / 2))
+        mix = signal.lfilter(b, a, mix, axis=1)
     mix = np.tanh(mix * 1.1)
     g = np.ones(n)
     fi = int(fade_in * SR); fo = int(fade_out * SR)
@@ -280,23 +283,23 @@ def bass_note(freq, dur, vel=1.0):
 
 def marimba(freq, dur=1.4, vel=1.0, pan=0.5):
     n = int(dur * SR); t = np.arange(n) / SR
-    y = np.sin(2 * np.pi * freq * t) * np.exp(-t / 0.42)
-    y += 0.5 * np.sin(2 * np.pi * freq * 4 * t) * np.exp(-t / 0.07)
-    y += 0.14 * np.sin(2 * np.pi * freq * 9.2 * t) * np.exp(-t / 0.025)
+    y = np.sin(2 * np.pi * freq * t) * np.exp(-t / 0.5)
+    y += 0.4 * np.sin(2 * np.pi * freq * 4 * t) * np.exp(-t / 0.06)
+    y += 0.06 * np.sin(2 * np.pi * freq * 9.2 * t) * np.exp(-t / 0.02)
     y *= np.minimum(1, t / 0.002) * vel * 1.2
     return y * (1 - pan) * 1.4, y * pan * 1.4
 
 
 def snap(vel=1.0):
     n = int(0.12 * SR); t = np.arange(n) / SR
-    y = _band(n, 1800, 5200) * np.exp(-t / 0.014) + 0.3 * np.sin(2 * np.pi * 900 * t) * np.exp(-t / 0.02)
-    return y * vel * 0.8, y * vel * 0.7
+    y = _band(n, 1100, 3400) * np.exp(-t / 0.016) + 0.35 * np.sin(2 * np.pi * 700 * t) * np.exp(-t / 0.022)
+    return y * vel * 0.6, y * vel * 0.52
 
 
 def shaker(vel=1.0):
     n = int(0.1 * SR); t = np.arange(n) / SR
-    y = _hp(n, 5200) * np.exp(-t / 0.03) * np.minimum(1, t / 0.01)
-    return y * vel * 0.45, y * vel * 0.5
+    y = lowpass(_hp(n, 3600), 8500) * np.exp(-t / 0.032) * np.minimum(1, t / 0.012)
+    return y * vel * 0.3, y * vel * 0.34
 
 
 def bongo(freq=330, vel=1.0):
@@ -308,8 +311,8 @@ def bongo(freq=330, vel=1.0):
 
 def triangle_hit(vel=1.0):
     n = int(1.8 * SR); t = np.arange(n) / SR
-    y = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((4300, 1, 0.9), (6900, 0.5, 0.6), (9400, 0.3, 0.4)))
-    return y * vel * 0.18, y * vel * 0.18
+    y = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((3500, 1, 0.8), (5600, 0.4, 0.5)))
+    return y * vel * 0.1, y * vel * 0.1
 
 
 def chord_at(chords, t):
@@ -379,17 +382,17 @@ def arrange_beats(total, chords, short, bpm, groove):
                     put(dry, hat(0.7 if pos % 4 == 0 else 0.45, open_=(groove == 'drive' and lv == 3 and pos % 4 == 2)), tt, 0.55)
             if pos in bpos:
                 f = root * (2 if bpos[pos] == 12 else (1.5 if bpos[pos] == 7 else 1)) * (2 if root < 50 else 1)
-                put(dry, bass_note(f, step * (3 if groove == 'drive' else (1.7 if groove == 'bounce' else 2.6)), 0.9), tt, 0.8)
+                put(dry, bass_note(f, step * (3 if groove == 'drive' else (1.7 if groove == 'bounce' else 2.6)), 0.9), tt, 0.8 if groove != 'bounce' else 0.62)
             if pos in apos and ups:
                 f = ups[(i // 2) % len(ups) if lv != 3 else i % len(ups)]
                 if groove == 'bounce':
-                    put(wet, marimba(f * (2 if lv == 3 else 1), dur=0.9, vel=0.55, pan=0.3 + 0.4 * ((i % 4) / 3)), tt, 0.4)
+                    put(wet, marimba(f * 0.5 * (2 if lv == 3 else 1), dur=0.9, vel=0.55, pan=0.3 + 0.4 * ((i % 4) / 3)), tt, 0.62)
                 else:
                     put(wet, pluck(f * (2 if lv == 3 else 1), vel=0.5 + 0.1 * (lv == 3), pan=0.3 + 0.4 * ((i % 4) / 3)), tt, 0.4)
             if pos in spos and ups:
                 for j, f in enumerate(ups):
                     if groove == 'bounce':
-                        put(wet, marimba(f, dur=0.6, vel=0.6, pan=0.4 + 0.1 * j), tt + 0.012 * j, 0.32)
+                        put(wet, marimba(f * 0.5, dur=0.6, vel=0.6, pan=0.4 + 0.1 * j), tt + 0.012 * j, 0.5)
                     elif groove == 'drive':
                         put(wet, pluck(f, dur=0.5, vel=0.55, pan=0.4 + 0.1 * j), tt + 0.012 * j, 0.32)
                     else:
@@ -406,7 +409,7 @@ def arrange_beats(total, chords, short, bpm, groove):
             put(dry, kick(0.6), h, 0.7); kicks.append(h)
             glis = ['D5', 'E5', 'F#5', 'A5', 'B5', 'D6']
             for g, nm in enumerate(glis):
-                put(wet, marimba(hz(nm), dur=0.8, vel=0.45), h - 0.42 + g * 0.07, 0.4)
+                put(wet, marimba(hz(nm) / 2, dur=0.8, vel=0.45), h - 0.42 + g * 0.07, 0.4)
         else:
             put(dry, crash(0.8 if k < len(hits) - 1 else 1.1), h, 0.6)
             put(dry, kick(1.0), h, 0.9); kicks.append(h)
@@ -474,5 +477,6 @@ elif style in ('d', 'e'):
            bell_fn=(pluck if style == 'd' else rhodes), extra=wet, dry_extra=dry * 0.9)
 elif style == 'f':
     wet, dry = arrange_beats(total, chords, short, 120, 'bounce')
-    render(total, chords, bells, OUT, fade_out=fo, fade_in=0.05, pad_gain=0.12, bell_gain=0.42,
-           bell_fn=marimba, extra=wet, dry_extra=dry * 0.9, rev=0.3)
+    low = [(t0, (nm[:-1] + str(int(nm[-1]) - 1)) if int(nm[-1]) >= 5 else nm, v, p) for t0, nm, v, p in bells]
+    render(total, chords, low, OUT, fade_out=fo, fade_in=0.05, pad_gain=0.16, bell_gain=0.46,
+           bell_fn=marimba, extra=wet, dry_extra=dry * 0.9, rev=0.3, ir_lp=3000, master_lp=9500)
