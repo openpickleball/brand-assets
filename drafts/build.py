@@ -8,6 +8,9 @@ here = os.path.dirname(os.path.abspath(__file__))
 PAIRS = [
     ("index.html", "open-promo-drafts.html"),
     ("youtube.html", "open-promo-youtube.html"),
+    ("youtube-logo.html", "open-promo-youtube-logo.html"),
+    ("youtube-banner.html", "open-promo-youtube-banner.html"),
+    ("youtube-thumbnail.html", "open-promo-youtube-thumbnail.html"),
 ]
 MIME = {"woff2": "font/woff2", "svg": "image/svg+xml", "jpg": "image/jpeg"}
 
