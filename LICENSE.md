@@ -9,6 +9,9 @@ The files in this repository are under different terms. This file says which ter
 | `fonts/` | The SIL Open Font License 1.1, in `fonts/OFL-InstrumentSans.txt` and `fonts/OFL-KronaOne.txt` |
 | `colors.json`, `README.md`, and this file | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in `LICENSE-CC-BY-4.0` |
 | The workflows in `.github/` | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), in `LICENSE-APACHE` |
+| The music in `promo/audio/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in `LICENSE-CC-BY-4.0`. See `promo/audio/LICENSE.md` for how to credit it. |
+| The images and videos in `promo/` | Not licensed. They show the OPEN name or mark (see below). |
+| `drafts/` and `tools/` | Not licensed yet. A license for this code has not been chosen. |
 
 ## The OPEN name, mark, and logo
 

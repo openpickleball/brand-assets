@@ -19,6 +19,9 @@ Only say what is true today. No OPEN rating is live yet, so do not present anyth
 | `images/` | Social share image (1200 x 630) and the horizon artwork in wide, landscape, and portrait crops |
 | `fonts/` | Krona One and Instrument Sans (web font files) with their SIL Open Font License texts |
 | `colors.json` | The black and ivory color palettes |
+| `promo/` | Finished social images, videos and score options, with a [README](promo/README.md) on how they were made |
+| `drafts/` | Editable HTML sources for the promo content and the build script |
+| `tools/` | Render, music and mux scripts for the promo content |
 
 ## Which logo to use
 

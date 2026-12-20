@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>OPEN promo drafts</title>
+<style>
+@font-face{font-family:"Krona One";src:url(../fonts/krona-one-latin.woff2);font-weight:400}
+@font-face{font-family:"Instrument Sans";src:url(../fonts/instrument-sans-latin-var.woff2);font-weight:400 700}
+:root{--zoom:.28}
+*{box-sizing:border-box;margin:0}
+body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padding:40px}
+h1{font:400 14px "Krona One";letter-spacing:.1em;margin-bottom:6px}
+p.note{color:#999;font-size:14px;margin-bottom:32px}
+h2{font-size:13px;color:#aaa;letter-spacing:.08em;text-transform:uppercase;margin:36px 0 14px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.frame{zoom:var(--zoom)}
+.post{width:1080px;height:1350px;position:relative;overflow:hidden;flex:none}
+.story{width:1080px;height:1920px;position:relative;overflow:hidden;flex:none;background:#000;color:#fff}
+.black{background:#000;color:#fff;--muted:#bdbdbd;--faint:#8a8a8a}
+.ivory{background:#f7f3e8;color:#17150f;--muted:#4d493f;--faint:#6c6658}
+.story{--muted:#bdbdbd;--faint:#8a8a8a}
+
+/* header: logo + OPEN top-left, full name top-right */
+.hdr{position:absolute;left:72px;top:68px;display:flex;align-items:center;z-index:2}
+.brand{display:flex;align-items:center;gap:22px;font-family:"Krona One";font-size:40px;letter-spacing:.1em;line-height:1}
+.brand img{width:64px;height:64px;display:block}
+.full{position:absolute;right:72px;bottom:68px;z-index:2;font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.55}
+.shade::after{content:'';position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,rgba(0,0,0,.8));z-index:1}
+
+.head{position:absolute;left:72px;right:72px;font-weight:500;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
+.label{position:absolute;left:72px;font-size:24px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bg{position:absolute;left:0;right:0;bottom:0;height:46%;background:url(../images/horizon-wide-3840.jpg) center bottom/auto 100% no-repeat}
+
+/* A */
+#a .head{top:330px;font-size:124px}
+#a .label{top:780px}
+/* B */
+#b .head{top:330px;font-size:124px}
+#b .label{top:780px}
+#b .foot{position:absolute;left:72px;bottom:68px;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+/* C */
+.slide .head{top:50%;transform:translateY(-50%);font-size:150px;text-align:left}
+.slide .label{bottom:72px}
+/* D */
+.vid .bgp{position:absolute;inset:0;background:url(../images/horizon-portrait-2048.jpg) center bottom/100% auto no-repeat;animation:rise 7s cubic-bezier(.22,.7,.2,1) forwards}
+@keyframes rise{from{transform:translateY(1000px)}to{transform:translateY(240px)}}
+.vid .hdr{opacity:0;animation:in 1.2s ease 1.2s forwards}
+.vid .head{top:280px;font-size:132px;opacity:0;animation:in 1.4s ease 2.6s forwards}
+.vid .head b{font-weight:500;display:block;opacity:0;animation:in 1.4s ease 4.2s forwards}
+.vid .label{top:760px;opacity:0;animation:in 1.2s ease 6s forwards}
+@keyframes in{to{opacity:1}}
+
+.vid.ivory::after{content:'';position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(rgba(247,243,232,0),#f7f3e8 85%);z-index:1}
+.ivory .bg{filter:url(#ball-green);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3840' height='1920' viewBox='0 0 3840 1920'%3E%3Ccircle cx='1813.7' cy='4291.3' r='3521.9'/%3E%3C/svg%3E") center bottom/auto 100% no-repeat}
+.ivfade::after{content:'';position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(rgba(247,243,232,0),#f7f3e8 85%);z-index:1}
+.story.ivory{background:#f7f3e8;color:#17150f;--muted:#4d493f;--faint:#6c6658}
+.vid.ivory .bgp{filter:url(#ball-green);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2048' height='5120' viewBox='0 0 2048 5120'%3E%3Ccircle cx='962.0' cy='5068.0' r='2199.6'/%3E%3C/svg%3E") center bottom/100% auto no-repeat}
+button{background:#fff;color:#000;border:0;padding:8px 16px;border-radius:99px;font:600 13px "Instrument Sans";cursor:pointer;margin-top:10px}
+</style></head><body>
+<h1>OPEN · PROMO DRAFTS v2</h1>
+<p class="note">Rough drafts for direction only. Pending logo/name permission. Nothing here claims a live rating. Type follows the frontend: Krona One for the wordmark, Instrument Sans for everything else.</p>
+
+<h2>A · Horizon (black) &nbsp;|&nbsp; B · Ivory (4:5)</h2>
+<div class="row">
+ <div class="frame"><div class="post black shade" id="a">
+  <div class="bg"></div>
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-white.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head">Your pickleball rating, always free.</div>
+  <div class="label">Coming soon</div>
+ </div></div>
+ <div class="frame"><div class="post ivory" id="b">
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-ink.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head">Your pickleball rating, always free.</div>
+  <div class="label">Coming soon</div>
+  <div class="foot">openpb.org</div>
+ </div></div>
+</div>
+
+<h2>C · Carousel, ivory (3 slides)</h2>
+<div class="row">
+ <div class="frame"><div class="post ivory slide">
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-ink.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head">Your pickleball rating.</div></div></div>
+ <div class="frame"><div class="post ivory slide">
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-ink.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head">Always free.</div></div></div>
+ <div class="frame"><div class="post ivory slide ivfade">
+  <div class="bg"></div>
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-ink.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head" style="top:300px;transform:none;font-size:124px">Coming soon.</div></div></div>
+</div>
+
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><filter id="ball-green" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.039 0.176 0.314 0.451 0.588 0.729"/><feFuncG type="table" tableValues="0.047 0.218 0.388 0.559 0.729 0.831"/><feFuncB type="table" tableValues="0.020 0.044 0.069 0.093 0.118 0.275"/></feComponentTransfer></filter></svg>
+<h2>C alt · Carousel, black (3 slides)</h2>
+<div class="row">
+ <div class="frame"><div class="post black slide">
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-white.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head">Your pickleball rating.</div></div></div>
+ <div class="frame"><div class="post black slide">
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-white.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head">Always free.</div></div></div>
+ <div class="frame"><div class="post black slide shade">
+  <div class="bg"></div>
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-white.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head" style="top:300px;transform:none;font-size:124px">Coming soon.</div></div></div>
+</div>
+
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><filter id="ball-green" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.039 0.176 0.314 0.451 0.588 0.729"/><feFuncG type="table" tableValues="0.047 0.218 0.388 0.559 0.729 0.831"/><feFuncB type="table" tableValues="0.020 0.044 0.069 0.093 0.118 0.275"/></feComponentTransfer></filter></svg>
+<h2>D · Reveal video, ivory (9:16, 8s)</h2>
+<div class="row">
+ <div class="frame" style="--zoom:.2"><div class="story vid ivory" id="d">
+  <div class="bgp"></div>
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-ink.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head">Your pickleball rating,<b>always free.</b></div>
+  <div class="label">Coming soon</div>
+ </div></div>
+ <div><button onclick="var d=document.getElementById('d');d.outerHTML=d.outerHTML">▶ Replay</button></div>
+</div>
+<h2>D alt · Reveal video, black (9:16, 8s)</h2>
+<div class="row">
+ <div class="frame" style="--zoom:.2"><div class="story vid shade" id="d2">
+  <div class="bgp"></div>
+  <div class="hdr"><div class="brand"><img src="../logo/open-mark-white.svg" alt="">OPEN</div></div><div class="full">Open Pickleball<br>Evaluation Network</div>
+  <div class="head">Your pickleball rating,<b>always free.</b></div>
+  <div class="label">Coming soon</div>
+ </div></div>
+ <div><button onclick="var d=document.getElementById('d2');d.outerHTML=d.outerHTML">▶ Replay</button></div>
+</div>
+</body></html>
