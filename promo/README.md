@@ -90,7 +90,7 @@ The status ("not live yet", "demonstration ratings") appears only in scene 6, on
 
 ## Music
 
-The scores are original, synthesized by `tools/music.py` (D and E add synthesized drums and bass) (no samples or third-party music, so no licensing). A, B and C proved too calm for a sports audience (feedback: "feels like meditation"), so D and E were added with real drums and tempo. All five use the same chords and are timed to the YouTube scenes: notes land as each step, promise and involvement row appears, and the track resolves on the call to action.
+The scores are original, synthesized by `tools/music.py` (D and E add synthesized drums and bass) (no samples or third-party music, so no licensing). A, B and C proved too calm for a sports audience (feedback: "feels like meditation"), so D and E were added with real drums and tempo. All six use the same chords and are timed to the YouTube scenes: notes land as each step, promise and involvement row appears, and the track resolves on the call to action.
 
 | Option | Feel |
 | ------ | ---- |
@@ -99,6 +99,7 @@ The scores are original, synthesized by `tools/music.py` (D and E add synthesize
 | C · Keys | Warm electric-piano chords, soft bass and a light shaker. Relaxed and polished |
 | D · Drive | 120 bpm. Four-on-the-floor kick, claps, bass and bright plucks, with risers and hits on the scene changes. The most energetic |
 | E · Groove | 90 bpm. A swung, laid-back beat with syncopated bass and warm keys stabs. Rhythmic but relaxed |
+| F · Bounce | 120 bpm. Bright and playful: marimba, bouncy bass, finger snaps, shaker and bongos, with a little marimba run into each scene change. Inspired by the light, friendly feel of casual sports-game music, with an original tune |
 
 ```bash
 # regenerate one option (a to e) at both lengths
@@ -112,6 +113,13 @@ tools/mux-score.sh a ambient
 ```
 
 These were checked by loudness and level measurements only. Listen before choosing, and consider a licensed or commissioned track for a final version.
+
+## Rights and licensing of the music
+
+- The scores are generated from code (`tools/music.py`). They use no samples, no recordings and no third-party music, and they copy no existing melody. "Inspired by" a style (for example a game's light, bouncy feel) means the instruments and mood, never a tune, a sound effect or a name. Do not describe the music as being from or like a specific game or brand when posting.
+- The tracks were not composed by a human, so copyright protection for them is uncertain in some countries (in the US, purely machine-generated work may not qualify). In practice this means nobody else holds rights in them, and OPEN may find it hard to stop others reusing them. If you want them to have a clear license, pick one (for example CC BY or CC0) and state it in this README.
+- Platforms' automatic copyright systems can wrongly flag any audio. If a video is flagged, dispute it and point to this repository, where the code that generated the track is public.
+- This is practical guidance, not legal advice. For a final brand track, use a licensed or commissioned piece with a written license.
 
 ## Still open
 

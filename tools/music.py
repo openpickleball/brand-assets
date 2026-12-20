@@ -65,7 +65,7 @@ def reverb_ir(sec=3.6):
     return out
 
 
-def render(total, chords, bells, out, fade_out=3.0, pad_gain=0.5, bell_gain=0.42, fade_in=1.5, bell_fn=None, extra=None, dry_extra=None):
+def render(total, chords, bells, out, fade_out=3.0, pad_gain=0.5, bell_gain=0.42, fade_in=1.5, bell_fn=None, extra=None, dry_extra=None, rev=0.55):
     bell_fn = bell_fn or bell
     n = int(total * SR)
     padL = np.zeros(n); padR = np.zeros(n)
@@ -93,7 +93,7 @@ def render(total, chords, bells, out, fade_out=3.0, pad_gain=0.5, bell_gain=0.42
         dry = dry + extra[:, :n]
     irl, irr = reverb_ir()
     wetL = signal.fftconvolve(dry[0], irl)[:n]; wetR = signal.fftconvolve(dry[1], irr)[:n]
-    mix = np.stack([dry[0] * 0.72 + wetL * 0.55, dry[1] * 0.72 + wetR * 0.55])
+    mix = np.stack([dry[0] * 0.72 + wetL * rev, dry[1] * 0.72 + wetR * rev])
     if dry_extra is not None:
         mix = mix + dry_extra[:, :n]
     b, a = signal.butter(2, 32 / (SR / 2), 'high')
@@ -278,6 +278,40 @@ def bass_note(freq, dur, vel=1.0):
     return y, y
 
 
+def marimba(freq, dur=1.4, vel=1.0, pan=0.5):
+    n = int(dur * SR); t = np.arange(n) / SR
+    y = np.sin(2 * np.pi * freq * t) * np.exp(-t / 0.42)
+    y += 0.5 * np.sin(2 * np.pi * freq * 4 * t) * np.exp(-t / 0.07)
+    y += 0.14 * np.sin(2 * np.pi * freq * 9.2 * t) * np.exp(-t / 0.025)
+    y *= np.minimum(1, t / 0.002) * vel * 1.2
+    return y * (1 - pan) * 1.4, y * pan * 1.4
+
+
+def snap(vel=1.0):
+    n = int(0.12 * SR); t = np.arange(n) / SR
+    y = _band(n, 1800, 5200) * np.exp(-t / 0.014) + 0.3 * np.sin(2 * np.pi * 900 * t) * np.exp(-t / 0.02)
+    return y * vel * 0.8, y * vel * 0.7
+
+
+def shaker(vel=1.0):
+    n = int(0.1 * SR); t = np.arange(n) / SR
+    y = _hp(n, 5200) * np.exp(-t / 0.03) * np.minimum(1, t / 0.01)
+    return y * vel * 0.45, y * vel * 0.5
+
+
+def bongo(freq=330, vel=1.0):
+    n = int(0.25 * SR); t = np.arange(n) / SR
+    f = freq * (1 + 0.35 * np.exp(-t / 0.02))
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.07) + 0.2 * _band(n, 1500, 4000) * np.exp(-t / 0.01)
+    return y * vel * 0.9, y * vel * 0.9
+
+
+def triangle_hit(vel=1.0):
+    n = int(1.8 * SR); t = np.arange(n) / SR
+    y = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((4300, 1, 0.9), (6900, 0.5, 0.6), (9400, 0.3, 0.4)))
+    return y * vel * 0.18, y * vel * 0.18
+
+
 def chord_at(chords, t):
     for s0, e0, notes in chords:
         if s0 <= t < e0: return notes
@@ -303,11 +337,11 @@ def arrange_beats(total, chords, short, bpm, groove):
         for s0, e0, lv in sec:
             if s0 <= t < e0: return lv
         return 0
-    swing = 0.07 * 60 / bpm * 2 if groove == 'groove' else 0.0
+    swing = (0.07 if groove == 'groove' else 0.10) * 60 / bpm * 2 if groove in ('groove', 'bounce') else 0.0
     i = 0
     while i * step < total - 0.05:
         t = i * step; pos = i % 16; lv = level(t)
-        tt = t + (swing if (groove == 'groove' and pos % 4 == 2) else 0)
+        tt = t + (swing if (groove in ('groove', 'bounce') and pos % 4 == 2) else 0)
         ch = chord_at(chords, t); root = hz(ch[0]); ups = [hz(x) * 2 for x in upper(ch)]
         if lv:
             if groove == 'drive':
@@ -318,6 +352,14 @@ def arrange_beats(total, chords, short, bpm, groove):
                 bpos = {0: 0, 3: 12, 6: 0, 8: 0, 10: 12, 12: 0, 14: 7} if lv in (2, 3, 5) else ({0: 0, 8: 0} if lv in (1, 4, 6) else {})
                 apos = set(range(0, 16, 2)) if lv in (2, 5) else (set(range(16)) if lv == 3 else ({0, 4, 8, 12} if lv in (1, 4) else set()))
                 spos = {6, 14} if lv in (2, 3, 5) else set()
+            elif groove == 'bounce':
+                kpos = {0, 8} if lv in (2, 3, 5) else ({0} if lv in (1, 4, 6) else set())
+                cpos = {4, 12} if lv in (2, 3, 5, 6) else set()
+                hpos = set(range(0, 16, 2)) if lv in (2, 3, 5) else ({0, 4, 8, 12} if lv in (1, 4, 6) else set())
+                if lv == 3: hpos = set(range(16))
+                bpos = {0: 0, 6: 0, 8: 7, 10: 12, 14: 0} if lv in (2, 3, 5) else ({0: 0, 8: 7} if lv in (1, 4, 6) else {})
+                apos = set(range(0, 16, 2)) if lv in (2, 3, 5) else ({0, 4, 8, 12} if lv in (1, 4) else set())
+                spos = {6, 14} if lv in (2, 3, 5) else set()
             else:
                 kpos = {0, 7, 10} if lv in (2, 3, 5) else ({0, 10} if lv in (1, 4, 6) else set())
                 cpos = {4, 12} if lv in (2, 3, 5, 6) else set()
@@ -325,35 +367,53 @@ def arrange_beats(total, chords, short, bpm, groove):
                 bpos = {0: 0, 7: 0, 10: 7} if lv in (2, 3, 5) else ({0: 0, 10: 0} if lv in (1, 4, 6) else {})
                 apos = set(); spos = {6, 14} if lv in (2, 3, 5) else ({6} if lv in (1, 4) else set())
             if pos in kpos:
-                put(dry, kick(0.9 if lv != 4 else 0.7), tt, 0.85); kicks.append(tt)
+                put(dry, kick((0.9 if lv != 4 else 0.7) * (0.55 if groove == 'bounce' else 1)), tt, 0.85); kicks.append(tt)
             if pos in cpos:
-                put(dry, clap(0.9) if groove == 'drive' else snare(0.75), tt, 0.7)
+                put(dry, snap(1.0) if groove == 'bounce' else (clap(0.9) if groove == 'drive' else snare(0.75)), tt, 0.7)
             if pos in hpos:
-                put(dry, hat(0.7 if pos % 4 == 0 else 0.45, open_=(groove == 'drive' and lv == 3 and pos % 4 == 2)), tt, 0.55)
+                if groove == 'bounce':
+                    put(dry, shaker(0.8 if pos % 4 == 0 else 0.5), tt, 0.5)
+                else:
+                    put(dry, hat(0.7 if pos % 4 == 0 else 0.45, open_=(groove == 'drive' and lv == 3 and pos % 4 == 2)), tt, 0.55)
             if pos in bpos:
                 f = root * (2 if bpos[pos] == 12 else (1.5 if bpos[pos] == 7 else 1)) * (2 if root < 50 else 1)
-                put(dry, bass_note(f, step * (3 if groove == 'drive' else 2.6), 0.9), tt, 0.8)
+                put(dry, bass_note(f, step * (3 if groove == 'drive' else (1.7 if groove == 'bounce' else 2.6)), 0.9), tt, 0.8)
             if pos in apos and ups:
                 f = ups[(i // 2) % len(ups) if lv != 3 else i % len(ups)]
-                put(wet, pluck(f * (2 if lv == 3 else 1), vel=0.5 + 0.1 * (lv == 3), pan=0.3 + 0.4 * ((i % 4) / 3)), tt, 0.4)
+                if groove == 'bounce':
+                    put(wet, marimba(f * (2 if lv == 3 else 1), dur=0.9, vel=0.55, pan=0.3 + 0.4 * ((i % 4) / 3)), tt, 0.4)
+                else:
+                    put(wet, pluck(f * (2 if lv == 3 else 1), vel=0.5 + 0.1 * (lv == 3), pan=0.3 + 0.4 * ((i % 4) / 3)), tt, 0.4)
             if pos in spos and ups:
                 for j, f in enumerate(ups):
-                    if groove == 'drive':
+                    if groove == 'bounce':
+                        put(wet, marimba(f, dur=0.6, vel=0.6, pan=0.4 + 0.1 * j), tt + 0.012 * j, 0.32)
+                    elif groove == 'drive':
                         put(wet, pluck(f, dur=0.5, vel=0.55, pan=0.4 + 0.1 * j), tt + 0.012 * j, 0.32)
                     else:
                         put(wet, rhodes(f, dur=1.4, vel=0.5, pan=0.4 + 0.1 * j), tt + 0.012 * j, 0.4)
+            if groove == 'bounce' and lv in (2, 3, 5) and pos in (7, 11, 15):
+                put(dry, bongo(330 if pos != 11 else 420, 0.55), tt, 0.5)
         i += 1
     # accents on scene changes
     for k, h in enumerate(hits):
-        put(dry, crash(0.8 if k < len(hits) - 1 else 1.1), h, 0.6)
-        put(dry, kick(1.0), h, 0.9); kicks.append(h)
-    for a, b in risers:
+        if groove == 'bounce':
+            put(dry, triangle_hit(1.0 if k < len(hits) - 1 else 1.3), h, 0.8)
+            put(dry, kick(0.6), h, 0.7); kicks.append(h)
+            glis = ['D5', 'E5', 'F#5', 'A5', 'B5', 'D6']
+            for g, nm in enumerate(glis):
+                put(wet, marimba(hz(nm), dur=0.8, vel=0.45), h - 0.42 + g * 0.07, 0.4)
+        else:
+            put(dry, crash(0.8 if k < len(hits) - 1 else 1.1), h, 0.6)
+            put(dry, kick(1.0), h, 0.9); kicks.append(h)
+    for a, b in ([] if groove == 'bounce' else risers):
         if b - a > 0.3:
             put(dry, riser(b - a, 0.7), a, 0.55)
     if not short:
-        put(wet, pluck(hz('D5'), dur=2.5, vel=0.8), 67.0, 0.5)
+        fin = marimba if groove == 'bounce' else pluck
+        put(wet, fin(hz('D5'), dur=2.5, vel=0.8), 67.0, 0.5)
         for j, nm in enumerate(['D4', 'F#4', 'A4', 'D5']):
-            put(wet, pluck(hz(nm), dur=2.8, vel=0.7, pan=0.3 + 0.13 * j), 67.0 + 0.02 * j, 0.45)
+            put(wet, fin(hz(nm), dur=2.8, vel=0.7, pan=0.3 + 0.13 * j), 67.0 + 0.02 * j, 0.45)
     # sidechain-style duck of the melodic layer on every kick
     sc = np.ones(n)
     for kt in kicks:
@@ -408,3 +468,7 @@ elif style in ('d', 'e'):
     wet, dry = arrange_beats(total, chords, short, bpm, groove)
     render(total, chords, bells, OUT, fade_out=fo, fade_in=0.05, pad_gain=0.2, bell_gain=0.42,
            bell_fn=(pluck if style == 'd' else rhodes), extra=wet, dry_extra=dry * 0.9)
+elif style == 'f':
+    wet, dry = arrange_beats(total, chords, short, 120, 'bounce')
+    render(total, chords, bells, OUT, fade_out=fo, fade_in=0.05, pad_gain=0.12, bell_gain=0.42,
+           bell_fn=marimba, extra=wet, dry_extra=dry * 0.9, rev=0.3)
