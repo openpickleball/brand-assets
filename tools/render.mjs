@@ -6,11 +6,12 @@ import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
 
 // Renders the drafts in drafts/ to PNG and MP4 files in promo/.
-// Usage: node tools/render.mjs images | story | ivory | black
+// Usage: node tools/render.mjs images | story | ivory | black | channel
 //   images  the 8 PNG posts and carousel slides (1080x1350)
 //   story   the two 9:16 reveal videos (1080x1920, 9 s)
 //   ivory   the 16:9 YouTube video, light theme (1920x1080, 75 s)
 //   black   the 16:9 YouTube video, dark theme
+//   channel the YouTube channel logo (800 x 800 and 1600 x 1600)
 // Needs ffmpeg on PATH and a Chromium browser. Set CHROME_PATH to override the browser.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = `${ROOT}/promo`;
@@ -44,6 +45,21 @@ if (mode === 'images') {
     await posts[i].screenshot({ path: `${OUT}/${names[i]}-1080x1350.png` });
     console.log('image', names[i]);
   }
+}
+
+if (mode === 'channel') {
+  // YouTube channel logo: 800x800 and a 1600x1600 high-resolution copy, plus a circle-crop preview.
+  const dir = `${OUT}/youtube-channel`; fs.mkdirSync(dir, { recursive: true });
+  for (const [scale, name] of [[1, '800x800'], [2, '1600x1600']]) {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: scale });
+    const page = await ctx.newPage();
+    await page.goto(`file://${ROOT}/drafts/open-promo-youtube-logo.html`);
+    await page.evaluate(() => document.fonts.ready);
+    await (await page.$('#logo')).screenshot({ path: `${dir}/youtube-channel-logo-${name}.png` });
+    if (scale === 1) await (await page.$('#preview')).screenshot({ path: `${TMP}-channel-circle-preview.png`, omitBackground: true });
+    await ctx.close();
+  }
+  console.log('channel logo');
 }
 
 if (mode === 'story') {

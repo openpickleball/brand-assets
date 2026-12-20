@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>OPEN YouTube channel logo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#1a1a1a;display:flex;gap:40px;padding:40px;align-items:flex-start}
+/* The logo: pure white mark on pure black, square. YouTube crops it to a circle, so the mark
+   stays well inside the circle (its farthest point is about 62% of the way to the edge). */
+#logo{width:800px;height:800px;background:#000;display:flex;align-items:center;justify-content:center;flex:none}
+#logo img{width:540px;height:540px;display:block}
+/* How YouTube shows it (circle crop). Preview only, not part of the logo. */
+#preview{width:240px;height:240px;border-radius:50%;overflow:hidden;flex:none}
+#preview #logo{transform:scale(.3);transform-origin:top left}
+</style></head><body>
+<div id="logo"><img src="../logo/open-mark-white.svg" alt="OPEN"></div>
+<div id="preview"><div id="logo2" style="width:800px;height:800px;background:#000;display:flex;align-items:center;justify-content:center;transform:scale(.3);transform-origin:top left"><img src="../logo/open-mark-white.svg" alt="" style="width:540px;height:540px"></div></div>
+</body></html>
