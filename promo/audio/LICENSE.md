@@ -1,7 +1,7 @@
 # License for the OPEN promo music
 
 The music in this folder is licensed under the
-[Creative Commons Attribution 4.0 International license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+[Creative Commons Attribution 4.0 International license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/), the same license the repository uses for its other open content. The full text is in [LICENSE-CC-BY-4.0](../../LICENSE-CC-BY-4.0). The repository's [LICENSE.md](../../LICENSE.md) lists which terms apply to which files.
 
 Copyright (c) 2026 OPEN contributors.
 
