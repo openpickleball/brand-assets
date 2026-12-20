@@ -90,16 +90,18 @@ The status ("not live yet", "demonstration ratings") appears only in scene 6, on
 
 ## Music
 
-The scores are original, synthesized by `tools/music.py` (no samples or third-party music, so no licensing). All three use the same chords and are timed to the YouTube scenes: notes land as each step, promise and involvement row appears, and the track resolves on the call to action.
+The scores are original, synthesized by `tools/music.py` (D and E add synthesized drums and bass) (no samples or third-party music, so no licensing). A, B and C proved too calm for a sports audience (feedback: "feels like meditation"), so D and E were added with real drums and tempo. All five use the same chords and are timed to the YouTube scenes: notes land as each step, promise and involvement row appears, and the track resolves on the call to action.
 
 | Option | Feel |
 | ------ | ---- |
 | A · Ambient | A slow pad with sparse bells. The most restrained |
 | B · Pulse | Soft plucked arpeggios and a gentle low pulse that builds. More drive |
 | C · Keys | Warm electric-piano chords, soft bass and a light shaker. Relaxed and polished |
+| D · Drive | 120 bpm. Four-on-the-floor kick, claps, bass and bright plucks, with risers and hits on the scene changes. The most energetic |
+| E · Groove | 90 bpm. A swung, laid-back beat with syncopated bass and warm keys stabs. Rhythmic but relaxed |
 
 ```bash
-# regenerate one option (a, b or c) at both lengths
+# regenerate one option (a to e) at both lengths
 .venv/bin/python tools/music.py youtube /tmp/a-75s.wav a
 .venv/bin/python tools/music.py short   /tmp/a-reveal-9s.wav a
 # normalize to MP3 (about -18 LUFS for the long video, -16 for the short one)

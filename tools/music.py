@@ -65,7 +65,7 @@ def reverb_ir(sec=3.6):
     return out
 
 
-def render(total, chords, bells, out, fade_out=3.0, pad_gain=0.5, bell_gain=0.42, fade_in=1.5, bell_fn=None, extra=None):
+def render(total, chords, bells, out, fade_out=3.0, pad_gain=0.5, bell_gain=0.42, fade_in=1.5, bell_fn=None, extra=None, dry_extra=None):
     bell_fn = bell_fn or bell
     n = int(total * SR)
     padL = np.zeros(n); padR = np.zeros(n)
@@ -94,6 +94,8 @@ def render(total, chords, bells, out, fade_out=3.0, pad_gain=0.5, bell_gain=0.42
     irl, irr = reverb_ir()
     wetL = signal.fftconvolve(dry[0], irl)[:n]; wetR = signal.fftconvolve(dry[1], irr)[:n]
     mix = np.stack([dry[0] * 0.72 + wetL * 0.55, dry[1] * 0.72 + wetR * 0.55])
+    if dry_extra is not None:
+        mix = mix + dry_extra[:, :n]
     b, a = signal.butter(2, 32 / (SR / 2), 'high')
     mix = signal.lfilter(b, a, mix, axis=1)
     mix = np.tanh(mix * 1.1)
@@ -211,6 +213,155 @@ def arrange_keys(total, chords, short):
     return buf
 
 
+
+def _band(n, lo, hi):
+    x = rng.standard_normal(n)
+    b, a = signal.butter(2, [lo / (SR / 2), hi / (SR / 2)], 'band')
+    return signal.lfilter(b, a, x)
+
+
+def _hp(n, fc):
+    b, a = signal.butter(2, fc / (SR / 2), 'high')
+    return signal.lfilter(b, a, rng.standard_normal(n))
+
+
+def kick(vel=1.0):
+    n = int(0.5 * SR); t = np.arange(n) / SR
+    f = 46 + 120 * np.exp(-t / 0.028)
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.17)
+    y += 0.35 * _band(n, 2000, 6000) * np.exp(-t / 0.004)
+    return y * vel, y * vel
+
+
+def clap(vel=1.0):
+    n = int(0.4 * SR); t = np.arange(n) / SR
+    y = np.zeros(n)
+    for off in (0, 0.011, 0.022):
+        i = int(off * SR); seg = _band(n - i, 900, 3200) * np.exp(-t[: n - i] / 0.018)
+        y[i:] += seg
+    y += _band(n, 1000, 3000) * np.exp(-t / 0.11) * 0.5 * (t > 0.022)
+    return y * vel * 0.6, y * vel * 0.6
+
+
+def snare(vel=1.0):
+    n = int(0.4 * SR); t = np.arange(n) / SR
+    y = _band(n, 1400, 9000) * np.exp(-t / 0.085) * 0.7 + np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.06) * 0.6
+    return y * vel, y * vel
+
+
+def hat(vel=1.0, open_=False):
+    n = int((0.22 if open_ else 0.06) * SR); t = np.arange(n) / SR
+    y = _hp(n, 7000) * np.exp(-t / (0.09 if open_ else 0.014))
+    return y * vel * 0.5, y * vel * 0.45
+
+
+def crash(vel=1.0):
+    n = int(1.6 * SR); t = np.arange(n) / SR
+    y = _hp(n, 3800) * np.exp(-t / 0.55) * np.minimum(1, t / 0.004)
+    return y * vel * 0.45, y * vel * 0.45
+
+
+def riser(dur, vel=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; k = t / dur
+    noise = _hp(n, 1800) * k ** 2.2
+    sweep = np.sin(2 * np.pi * np.cumsum(260 * 8 ** k) / SR) * k ** 2 * 0.35
+    y = (noise * 0.5 + sweep) * vel
+    return y, y[::-1] * 0 + y
+
+
+def bass_note(freq, dur, vel=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    y = sum(np.sin(2 * np.pi * freq * h * t) / h for h in range(1, 6))
+    b, a = signal.butter(2, 520 / (SR / 2)); y = signal.lfilter(b, a, y)
+    y += 0.6 * np.sin(2 * np.pi * freq * t)
+    y *= np.minimum(1, t / 0.006) * np.exp(-t / (dur * 1.6)) * env_ar(n, 0.003, min(0.05, dur / 2)) * vel
+    return y, y
+
+
+def chord_at(chords, t):
+    for s0, e0, notes in chords:
+        if s0 <= t < e0: return notes
+    return chords[-1][2]
+
+
+def arrange_beats(total, chords, short, bpm, groove):
+    """Drums + bass (dry) and plucked/keys parts (wet). groove: 'drive' (120 bpm) or 'groove' (90 bpm)."""
+    n = int(total * SR)
+    dry = np.zeros((2, n)); wet = np.zeros((2, n))
+    step = 60 / bpm / 4
+    kicks = []
+    # sections: (start, end, level) level 0 riser/none, 1 light, 2 full, 3 big, 4 half, 5 build, 6 outro
+    if short:
+        sec = [(0, 2.6, 0), (2.6, 4.2, 1), (4.2, 9, 3)]
+        hits = [2.6, 4.2]; risers = [(0.0, 2.6), (3.2, 4.2)]
+    else:
+        sec = [(0, 2.4, 0), (2.4, 7, 1), (7, 15, 2), (15, 26, 2), (26, 38, 3), (38, 45, 2), (45, 55, 4),
+               (55, 67, 5), (67, 71, 6), (71, 75, 0)]
+        hits = [2.4, 7, 15, 26, 38, 55, 67]
+        risers = [(0.0, 2.4), (6.0, 7), (14.2, 15), (25.0, 26), (37.2, 38), (54.0, 55), (64.5, 67)]
+    def level(t):
+        for s0, e0, lv in sec:
+            if s0 <= t < e0: return lv
+        return 0
+    swing = 0.07 * 60 / bpm * 2 if groove == 'groove' else 0.0
+    i = 0
+    while i * step < total - 0.05:
+        t = i * step; pos = i % 16; lv = level(t)
+        tt = t + (swing if (groove == 'groove' and pos % 4 == 2) else 0)
+        ch = chord_at(chords, t); root = hz(ch[0]); ups = [hz(x) * 2 for x in upper(ch)]
+        if lv:
+            if groove == 'drive':
+                kpos = {0, 4, 8, 12} if lv in (2, 3, 5) else ({0, 8} if lv in (4, 6) else {0, 4, 8, 12} if lv == 1 else set())
+                cpos = {4, 12} if lv in (2, 3, 5) else ({4, 12} if lv == 6 else set())
+                hpos = set(range(0, 16, 2)) if lv in (2, 5) else (set(range(16)) if lv == 3 else ({0, 4, 8, 12} if lv == 4 else {2, 6, 10, 14}))
+                if lv == 5 and t > 61: hpos = set(range(16))
+                bpos = {0: 0, 3: 12, 6: 0, 8: 0, 10: 12, 12: 0, 14: 7} if lv in (2, 3, 5) else ({0: 0, 8: 0} if lv in (1, 4, 6) else {})
+                apos = set(range(0, 16, 2)) if lv in (2, 5) else (set(range(16)) if lv == 3 else ({0, 4, 8, 12} if lv in (1, 4) else set()))
+                spos = {6, 14} if lv in (2, 3, 5) else set()
+            else:
+                kpos = {0, 7, 10} if lv in (2, 3, 5) else ({0, 10} if lv in (1, 4, 6) else set())
+                cpos = {4, 12} if lv in (2, 3, 5, 6) else set()
+                hpos = set(range(0, 16, 2)) if lv in (2, 3, 5) else ({0, 4, 8, 12} if lv in (1, 4, 6) else set())
+                bpos = {0: 0, 7: 0, 10: 7} if lv in (2, 3, 5) else ({0: 0, 10: 0} if lv in (1, 4, 6) else {})
+                apos = set(); spos = {6, 14} if lv in (2, 3, 5) else ({6} if lv in (1, 4) else set())
+            if pos in kpos:
+                put(dry, kick(0.9 if lv != 4 else 0.7), tt, 0.85); kicks.append(tt)
+            if pos in cpos:
+                put(dry, clap(0.9) if groove == 'drive' else snare(0.75), tt, 0.7)
+            if pos in hpos:
+                put(dry, hat(0.7 if pos % 4 == 0 else 0.45, open_=(groove == 'drive' and lv == 3 and pos % 4 == 2)), tt, 0.55)
+            if pos in bpos:
+                f = root * (2 if bpos[pos] == 12 else (1.5 if bpos[pos] == 7 else 1)) * (2 if root < 50 else 1)
+                put(dry, bass_note(f, step * (3 if groove == 'drive' else 2.6), 0.9), tt, 0.8)
+            if pos in apos and ups:
+                f = ups[(i // 2) % len(ups) if lv != 3 else i % len(ups)]
+                put(wet, pluck(f * (2 if lv == 3 else 1), vel=0.5 + 0.1 * (lv == 3), pan=0.3 + 0.4 * ((i % 4) / 3)), tt, 0.4)
+            if pos in spos and ups:
+                for j, f in enumerate(ups):
+                    if groove == 'drive':
+                        put(wet, pluck(f, dur=0.5, vel=0.55, pan=0.4 + 0.1 * j), tt + 0.012 * j, 0.32)
+                    else:
+                        put(wet, rhodes(f, dur=1.4, vel=0.5, pan=0.4 + 0.1 * j), tt + 0.012 * j, 0.4)
+        i += 1
+    # accents on scene changes
+    for k, h in enumerate(hits):
+        put(dry, crash(0.8 if k < len(hits) - 1 else 1.1), h, 0.6)
+        put(dry, kick(1.0), h, 0.9); kicks.append(h)
+    for a, b in risers:
+        if b - a > 0.3:
+            put(dry, riser(b - a, 0.7), a, 0.55)
+    if not short:
+        put(wet, pluck(hz('D5'), dur=2.5, vel=0.8), 67.0, 0.5)
+        for j, nm in enumerate(['D4', 'F#4', 'A4', 'D5']):
+            put(wet, pluck(hz(nm), dur=2.8, vel=0.7, pan=0.3 + 0.13 * j), 67.0 + 0.02 * j, 0.45)
+    # sidechain-style duck of the melodic layer on every kick
+    sc = np.ones(n)
+    for kt in kicks:
+        i0 = int(kt * SR); m = min(int(0.22 * SR), n - i0)
+        if m > 0: sc[i0:i0 + m] *= 1 - 0.55 * np.exp(-np.arange(m) / (0.07 * SR))
+    wet *= sc
+    return wet, dry
+
 which = sys.argv[1]
 OUT = sys.argv[2]
 style = sys.argv[3] if len(sys.argv) > 3 else 'a'
@@ -252,3 +403,8 @@ elif style == 'b':
 elif style == 'c':
     render(total, chords, bells, OUT, fade_out=fo, fade_in=fi, pad_gain=0.18, bell_gain=0.4, bell_fn=rhodes,
            extra=arrange_keys(total, chords, short))
+elif style in ('d', 'e'):
+    bpm, groove = (120, 'drive') if style == 'd' else (90, 'groove')
+    wet, dry = arrange_beats(total, chords, short, bpm, groove)
+    render(total, chords, bells, OUT, fade_out=fo, fade_in=0.05, pad_gain=0.2, bell_gain=0.42,
+           bell_fn=(pluck if style == 'd' else rhodes), extra=wet, dry_extra=dry * 0.9)
