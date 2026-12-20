@@ -19,7 +19,7 @@ The copy comes from the public site (openpb.org). If the site's copy changes, ch
 | `promo/reveal-*-with-score.mp4` | 9 s vertical reveal video with music, 1080 x 1920, black and ivory. For Reels, Shorts and TikTok |
 | `promo/youtube-*-with-score.mp4` | 75 s explainer with music, 1920 x 1080, black and ivory |
 | `promo/reveal-*.mp4`, `promo/youtube-*.mp4` | The same videos without sound (masters) |
-| `promo/youtube-channel/` | YouTube channel logo (the white OPEN mark on black, 800 x 800 and 1600 x 1600 PNG; YouTube crops it to a circle, and the mark stays well inside) and the channel banner (2560 x 1440, black and ivory). All the banner text sits in the 1546 x 423 center area that every device shows. The ball is for TV screens |
+| `promo/youtube-channel/` | YouTube channel logo (the white OPEN mark on black, 800 x 800 and 1600 x 1600 PNG; YouTube crops it to a circle, and the mark stays well inside) and the channel banner (2560 x 1440, black and ivory; the ball only, no text. Its top and first holes sit in the 1546 x 423 center area that every device shows) |
 | `promo/audio/` | Six score options as MP3, each in a 75 s and a 9 s length, with the music [license](audio/LICENSE.md) (CC BY 4.0) |
 | `promo/music-previews/` | Ivory videos with each score option attached, for comparing |
 | `drafts/` | The editable sources (HTML) and `build.py` |
