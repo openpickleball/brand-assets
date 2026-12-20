@@ -16,14 +16,15 @@ The copy comes from the public site (openpb.org). If the site's copy changes, ch
 | Folder | Contents |
 | ------ | -------- |
 | `promo/*.png` | 8 images at 1080 x 1350: a post and a 3-slide carousel, each in black and ivory |
-| `promo/reveal-*.mp4` | 9 s vertical reveal video, 1080 x 1920, black and ivory. For Reels, Shorts and TikTok |
-| `promo/youtube-*.mp4` | 75 s explainer, 1920 x 1080, black and ivory |
+| `promo/reveal-*-with-score.mp4` | 9 s vertical reveal video with music, 1080 x 1920, black and ivory. For Reels, Shorts and TikTok |
+| `promo/youtube-*-with-score.mp4` | 75 s explainer with music, 1920 x 1080, black and ivory |
+| `promo/reveal-*.mp4`, `promo/youtube-*.mp4` | The same videos without sound (masters) |
 | `promo/audio/` | Three score options as MP3, each in a 75 s and a 9 s length |
 | `promo/music-previews/` | Ivory videos with each score option attached, for comparing |
 | `drafts/` | The editable sources (HTML) and `build.py` |
 | `tools/` | Render and music scripts, and `mux-score.sh` |
 
-The videos in `promo/` are silent until a score is chosen. See [Music](#music).
+The `*-with-score.mp4` files are the finished videos, with the chosen score (option F, Bounce) attached. The other `.mp4` files in `promo/` are the silent masters. See [Music](#music).
 
 ## Design rules used
 
@@ -90,6 +91,8 @@ The status ("not live yet", "demonstration ratings") appears only in scene 6, on
 
 ## Music
 
+**Chosen: option F, Bounce** (warm version). It is attached to the finished videos.
+
 The scores are original, synthesized by `tools/music.py` (D and E add synthesized drums and bass) (no samples or third-party music, so no licensing). A, B and C proved too calm for a sports audience (feedback: "feels like meditation"), so D and E were added with real drums and tempo. All six use the same chords and are timed to the YouTube scenes: notes land as each step, promise and involvement row appears, and the track resolves on the call to action.
 
 | Option | Feel |
@@ -123,7 +126,6 @@ These were checked by loudness and level measurements only. Listen before choosi
 
 ## Still open
 
-- Choose a score option, then run `tools/mux-score.sh`.
 - Confirm logo and name permission.
 - Optional: a voiceover or captions file made from the scene script above.
 - The 9:16 reveal and the carousel do not include a call to action. Add the openpb.org line in the caption or description when posting.
