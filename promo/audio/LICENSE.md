@@ -7,7 +7,7 @@ Copyright (c) 2026 OPEN contributors.
 
 ## What this covers
 
-- All audio files in this folder: the MP3 files for options A to F, including `option-f-bounce-*`, the score used in the finished promo videos.
+- All audio files in this folder: the MP3 files for options A to H, including `option-f-bounce-*` (the score for the 75 s video and the reveals) and `option-g-glide-*` (the score for the walkthrough video).
 - The same music as it appears in the `*-with-score.mp4` videos, when you use it on its own or in your own work.
 
 You may share it, copy it, and adapt it, including for commercial use, as long as you give credit.
