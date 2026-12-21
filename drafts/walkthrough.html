@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>OPEN walkthrough draft</title>
+<style>
+@font-face{font-family:"Krona One";src:url(../fonts/krona-one-latin.woff2);font-weight:400}
+@font-face{font-family:"Instrument Sans";src:url(../fonts/instrument-sans-latin-var.woff2);font-weight:400 700}
+*{box-sizing:border-box;margin:0}
+body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padding:24px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:13px}
+.bar button{background:#fff;color:#000;border:0;padding:7px 14px;border-radius:99px;font:600 13px "Instrument Sans";cursor:pointer}
+.bar button.ghost{background:#333;color:#ddd}
+.bar .t{color:#999;min-width:90px}
+#wrap{position:relative;transform-origin:top left}
+.stage{width:1920px;height:1080px;position:relative;overflow:hidden;background:var(--bgc);color:var(--fg)}
+.stage.dark{--bgc:#000;--fg:#fff;--muted:#bdbdbd;--faint:#8a8a8a;--line:#3d3d3d;--card:#0e0e0e;--hl:#262626;--acc:#fff}
+.stage.ivory{--bgc:#f7f3e8;--fg:#17150f;--muted:#4d493f;--faint:#6c6658;--line:#d8d1bf;--card:#fffdf7;--hl:#ece6d3;--acc:#5f7f12}
+.stage.dark .m-ink,.stage.ivory .m-white{display:none}
+
+.hdr{position:absolute;left:96px;top:72px;z-index:5;display:flex;align-items:center;gap:24px;font-family:"Krona One";font-size:44px;letter-spacing:.1em;line-height:1}
+.hdr img{width:70px;height:70px}
+.full{position:absolute;right:96px;bottom:68px;z-index:5;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.55}
+
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s .7s}
+.scene.on{opacity:1;visibility:visible;transition:opacity .7s ease}
+.in{opacity:0;transform:translateY(18px)}
+.scene.on .in{opacity:1;transform:none;transition:opacity 1s ease var(--d,0s),transform 1s ease var(--d,0s)}
+
+.kicker{position:absolute;left:96px;top:230px;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.head{position:absolute;left:96px;font-weight:500;letter-spacing:-.025em;line-height:1.03;text-wrap:balance}
+.sub{position:absolute;left:96px;font-size:36px;line-height:1.38;color:var(--muted);max-width:690px}
+.head.t{top:300px;font-size:80px;max-width:740px}
+.sub.t{top:540px}
+
+/* ball (intro, chapter and end scenes) */
+.ball{position:absolute;left:0;right:0;bottom:0;height:64%;background:url(../images/horizon-wide-3840.jpg) center bottom/100% auto no-repeat}
+.stage.ivory .ball{filter:url(#ball-green);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3840' height='1920' viewBox='0 0 3840 1920'%3E%3Ccircle cx='1813.7' cy='4291.3' r='3521.9'/%3E%3C/svg%3E") center bottom/100% auto no-repeat}
+.ballwrap{position:absolute;inset:0;transform:translateY(130px)}
+.ballwrap::after{content:'';position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(transparent,var(--bgc) 90%);z-index:1}
+.scene.on .ballwrap{animation:rise 5s cubic-bezier(.22,.7,.2,1) both}
+@keyframes rise{from{transform:translateY(600px)}to{transform:translateY(130px)}}
+
+/* ruled rows */
+.rows{position:absolute;left:96px;right:96px;top:330px}
+.row{display:grid;grid-template-columns:760px 1fr;align-items:baseline;gap:48px;border-top:2px solid var(--line);padding:30px 0}
+.row h3{font-size:62px;font-weight:500;letter-spacing:-.025em}
+.row p{font-size:36px;line-height:1.38;color:var(--muted)}
+
+/* diagram */
+.dg{position:absolute;left:96px;right:96px;top:470px;display:flex;align-items:center;justify-content:space-between}
+.node{width:420px;text-align:center}
+.node .art{height:250px;display:flex;align-items:center;justify-content:center}
+.node h3{margin-top:26px;font-size:40px;font-weight:500;letter-spacing:-.02em}
+.arr{width:140px;color:var(--faint)}
+.arr svg{display:block;width:100%}
+.codeart{width:210px;height:210px;border-radius:50%;border:3px solid var(--fg);display:flex;align-items:center;justify-content:center;font-family:"Krona One";font-size:62px;letter-spacing:-.02em}
+
+/* mock app */
+.appslot{position:absolute;left:864px;top:190px;width:960px;height:700px}
+.app{position:absolute;inset:0;border-radius:28px;border:2px solid var(--line);background:var(--card);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.14);
+  --c1:calc(var(--cdel,2.4s) + var(--cd,5s)*.42);--c2:calc(var(--cdel,2.4s) + var(--cd,5s)*.9)}
+.stage.dark .app{box-shadow:none}
+.top{position:absolute;left:0;right:0;top:0;height:64px;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 28px;font-family:"Krona One";font-size:20px;letter-spacing:.1em}
+.top .r{display:flex;gap:16px;align-items:center}
+.circ{width:36px;height:36px;border-radius:50%;border:2px solid var(--faint)}
+.circ.f{background:var(--line);border-color:var(--line)}
+.side{position:absolute;left:0;top:64px;bottom:0;width:210px;border-right:2px solid var(--line);padding:20px 14px}
+.ni{height:54px;border-radius:14px;display:flex;align-items:center;gap:16px;padding:0 16px;margin-bottom:8px;font-size:22px;font-weight:500;color:var(--muted)}
+.ni svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ni.on{background:var(--hl);color:var(--fg)}
+.ni.will{animation:act .35s ease var(--c1) both}
+.ni.was{animation:deact .35s ease var(--c1) both}
+@keyframes act{from{background:transparent;color:var(--muted)}to{background:var(--hl);color:var(--fg)}}
+@keyframes deact{from{background:var(--hl);color:var(--fg)}to{background:transparent;color:var(--muted)}}
+.main{position:absolute;left:210px;right:0;top:64px;bottom:0}
+.app.out .main{left:0}
+.scr{position:absolute;inset:0}
+.scr.late,.lt{opacity:0}
+.app .scr.late,.app .lt{animation:fin .5s ease var(--sw,var(--c1)) both}
+.scr.gone{animation:fout .4s ease var(--sw,var(--c1)) both}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+@keyframes fout{from{opacity:1}to{opacity:0}}
+.ab{position:absolute}
+.ln{display:block;height:14px;border-radius:7px;background:var(--line)}
+.ln.d{background:var(--faint);opacity:.5}
+.ttl{position:absolute;left:36px;top:30px;font-size:34px;font-weight:500;letter-spacing:-.02em}
+.card{position:absolute;border:2px solid var(--line);border-radius:18px;padding:22px}
+.fld{position:absolute;height:50px;border:2px solid var(--line);border-radius:12px;display:flex;align-items:center;padding:0 16px}
+.btn{position:absolute;height:56px;border-radius:28px;background:var(--fg);color:var(--bgc);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500}
+.btn.o{background:none;border:2px solid var(--fg);color:var(--fg)}
+.pill{position:absolute;height:40px;border-radius:20px;display:flex;align-items:center;padding:0 18px;font-size:19px;font-weight:500;border:2px solid var(--faint);color:var(--muted);white-space:nowrap}
+.pill.f{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.stage.dark .pill.f{color:#000}
+.av{position:absolute;width:56px;height:56px;border-radius:50%;background:var(--line)}
+.dial{position:absolute}
+.dial circle{fill:none;stroke-width:14}
+.dial .tr{stroke:var(--line)}
+.dial .ar{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:402;stroke-dashoffset:121;transform:rotate(-90deg);transform-origin:80px 80px}
+.scene.on .dial .ar{animation:draw 1.8s ease var(--dd,1s) both}
+@keyframes draw{from{stroke-dashoffset:402}}
+.menu{position:absolute;left:706px;top:68px;width:224px;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px;opacity:0;box-shadow:0 14px 40px rgba(0,0,0,.14);z-index:4}
+.stage.dark .menu{box-shadow:none}
+.scene.on .menu{animation:fin .35s ease var(--c1) both}
+.mi{height:50px;border-radius:10px;display:flex;align-items:center;padding:0 14px;font-size:21px;font-weight:500;color:var(--muted)}
+.mi.hot{background:var(--hl);color:var(--fg)}
+.bar2{position:absolute;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--acc);width:0;border-radius:7px}
+.scene.on .bar2 i{animation:fillw 2.2s ease var(--c1) both}
+@keyframes fillw{from{width:0}to{width:100%}}
+.chip{position:absolute;height:48px;border-radius:12px;border:2px solid var(--faint);background:var(--card);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:19px;font-weight:500;color:var(--muted);opacity:0}
+.scene.on .chip{animation:fin .4s ease var(--c1) both}
+.drop{position:absolute;border:3px dashed var(--line);border-radius:20px}
+
+/* cursor + click */
+.cur{position:absolute;left:0;top:0;width:34px;height:34px;z-index:9;opacity:0;pointer-events:none}
+.cur svg{width:34px;height:34px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.cur path{fill:var(--fg);stroke:var(--card);stroke-width:2.2;stroke-linejoin:round}
+.scene.on .cur{animation:cur var(--cd,5s) cubic-bezier(.5,0,.2,1) var(--cdel,2.4s) both}
+@keyframes cur{0%{translate:var(--x0) var(--y0);opacity:0}8%{opacity:1}40%,52%{translate:var(--x1) var(--y1);opacity:1}86%,100%{translate:var(--x2,var(--x1)) var(--y2,var(--y1));opacity:1}}
+.rip{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:4px solid var(--fg);opacity:0;z-index:8;pointer-events:none}
+.scene.on .rip{animation:rip .7s ease-out both}
+.rip.a{translate:var(--x1) var(--y1);animation-delay:var(--c1)}
+.rip.b{translate:var(--x2) var(--y2);animation-delay:var(--c2)}
+@keyframes rip{0%{opacity:.9;scale:.3}100%{opacity:0;scale:1.5}}
+
+.chap{position:absolute;left:96px;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:190px;font-weight:500;letter-spacing:-.035em;line-height:1}
+.url{font-size:230px;font-weight:500;letter-spacing:-.04em;line-height:1}
+.arrow{display:inline-block;animation:nudge 1.8s ease-in-out infinite}
+.arrow svg{display:block;width:100%;height:auto}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(22px)}}
+</style></head><body>
+<div class="bar">
+ <button id="pp">Pause</button><button class="ghost" id="rs">Restart</button>
+ <button class="ghost" id="th">Switch to black</button>
+ <span class="t" id="tm">0:00</span><span id="sc" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+</div>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><filter id="ball-green" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.039 0.176 0.314 0.451 0.588 0.729"/><feFuncG type="table" tableValues="0.047 0.218 0.388 0.559 0.729 0.831"/><feFuncB type="table" tableValues="0.020 0.044 0.069 0.093 0.118 0.275"/></feComponentTransfer></filter></svg>
+
+<div id="box"><div id="wrap"><div class="stage ivory" id="stage">
+ <div class="hdr"><img class="m-white" src="../logo/open-mark-white.svg" alt=""><img class="m-ink" src="../logo/open-mark-ink.svg" alt="">OPEN</div>
+ <div class="full">Open Pickleball<br>Evaluation Network</div>
+
+ <!-- 1 intro -->
+ <section class="scene" id="s1" data-dur="7" data-name="Intro">
+  <div class="ballwrap"><div class="ball"></div></div>
+  <div class="head in" style="top:200px;font-size:130px;--d:2s">How OPEN<br>works.</div>
+  <div class="sub in" style="top:500px;font-size:44px;max-width:1100px;--d:3.4s">A free, open-source pickleball rating system.</div>
+ </section>
+
+ <!-- 2 players chapter -->
+ <section class="scene" id="s2" data-dur="4" data-name="For players">
+  <div class="chap in" style="top:300px">Part 1</div>
+  <div class="head big in" style="top:360px;--d:.4s">For players</div>
+ </section>
+
+ <!-- 3 sign up -->
+ <section class="scene" id="s3" data-dur="11" data-name="Sign up">
+  <div class="kicker in">Get started</div>
+  <div class="head t in" style="--d:.3s">Make a free account.</div>
+  <div class="sub t in" style="--d:1.2s">Sign up in the app.</div>
+  <div class="appslot in" style="--d:.3s" data-app="signup"></div>
+ </section>
+
+ <!-- 4 record -->
+ <section class="scene" id="s4" data-dur="12" data-name="Record a match">
+  <div class="kicker in">Record</div>
+  <div class="head t in" style="--d:.3s">Record your match.</div>
+  <div class="sub t in" style="--d:1.2s">Add the players and the score. In a league or tournament, your organizer can upload the results.</div>
+  <div class="appslot in" style="--d:.3s" data-app="record"></div>
+ </section>
+
+ <!-- 5 confirm -->
+ <section class="scene" id="s5" data-dur="12" data-name="Both teams confirm">
+  <div class="kicker in">Confirm</div>
+  <div class="head t in" style="--d:.3s">Both teams confirm.</div>
+  <div class="sub t in" style="--d:1.2s">If the score is wrong, dispute it before you confirm.</div>
+  <div class="appslot in" style="--d:.3s" data-app="confirm"></div>
+ </section>
+
+ <!-- 6 rated -->
+ <section class="scene" id="s6" data-dur="10" data-name="The open code rates it">
+  <div class="kicker in">Rated</div>
+  <div class="head in" style="top:290px;font-size:100px;max-width:1500px;--d:.3s">The open code rates it.</div>
+  <div class="sub in" style="top:420px;font-size:38px;max-width:1300px;--d:1.2s">The same public code runs for every player.</div>
+  <div class="dg">
+   <div class="node in" style="--d:2.2s"><div class="art"><svg width="300" height="190" viewBox="0 0 300 190" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="296" height="186" rx="22" style="stroke:var(--line)"/><rect x="28" y="40" width="130" height="14" rx="7" style="fill:var(--line);stroke:none"/><rect x="28" y="76" width="100" height="14" rx="7" style="fill:var(--line);stroke:none"/><rect x="28" y="130" width="130" height="14" rx="7" style="fill:var(--line);stroke:none"/><circle cx="244" cy="97" r="20" style="stroke:var(--acc);stroke-width:5"/></svg></div><h3>A confirmed match</h3></div>
+   <div class="arr in" style="--d:3.2s"><svg viewBox="0 0 100 60"><path d="M5 30H90M65 8l25 22-25 22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <div class="node in" style="--d:4s"><div class="art"><div class="codeart">&lt;/&gt;</div></div><h3>The open code</h3></div>
+   <div class="arr in" style="--d:5s"><svg viewBox="0 0 100 60"><path d="M5 30H90M65 8l25 22-25 22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <div class="node in" style="--d:5.8s"><div class="art"><svg class="dial2" width="210" height="210" viewBox="0 0 160 160" style="overflow:visible"><circle cx="80" cy="80" r="64" fill="none" stroke-width="14" style="stroke:var(--line)"/><circle cx="80" cy="80" r="64" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="121" transform="rotate(-90 80 80)" style="stroke:var(--acc)"/></svg></div><h3>Your rating</h3></div>
+  </div>
+ </section>
+
+ <!-- 7 see where you stand -->
+ <section class="scene" id="s7" data-dur="12" data-name="Your profile">
+  <div class="kicker in">Home</div>
+  <div class="head t in" style="--d:.3s">See where you stand.</div>
+  <div class="sub t in" style="--d:1.2s">Your rating and your record with each partner and opponent.</div>
+  <div class="appslot in" style="--d:.3s" data-app="home"></div>
+ </section>
+
+ <!-- 8 players -->
+ <section class="scene" id="s8" data-dur="10" data-name="Find players">
+  <div class="kicker in">Players</div>
+  <div class="head t in" style="--d:.3s">Find any player.</div>
+  <div class="sub t in" style="--d:1.2s">See their record and compare it with yours.</div>
+  <div class="appslot in" style="--d:.3s" data-app="players"></div>
+ </section>
+
+ <!-- 9 your data -->
+ <section class="scene" id="s9" data-dur="11" data-name="Your data">
+  <div class="kicker in">Account</div>
+  <div class="head t in" style="--d:.3s">It is your data.</div>
+  <div class="sub t in" style="--d:1.2s">Download your history or delete your account, any time.</div>
+  <div class="appslot in" style="--d:.3s" data-app="data"></div>
+ </section>
+
+ <!-- 10 organizers chapter -->
+ <section class="scene" id="s10" data-dur="4" data-name="For organizers">
+  <div class="chap in" style="top:300px">Part 2</div>
+  <div class="head big in" style="top:360px;--d:.4s">For organizers</div>
+ </section>
+
+ <!-- 11 become an organizer -->
+ <section class="scene" id="s11" data-dur="11" data-name="Become an organizer">
+  <div class="kicker in">Organize</div>
+  <div class="head t in" style="--d:.3s">Set up as an organizer.</div>
+  <div class="sub t in" style="--d:1.2s">Create your organizer. OPEN verifies it first.</div>
+  <div class="appslot in" style="--d:.3s" data-app="organizer"></div>
+ </section>
+
+ <!-- 12 events -->
+ <section class="scene" id="s12" data-dur="10" data-name="Create events">
+  <div class="kicker in">Events</div>
+  <div class="head t in" style="--d:.3s">Create your events.</div>
+  <div class="sub t in" style="--d:1.2s">Add each event you run and pick its kind.</div>
+  <div class="appslot in" style="--d:.3s" data-app="events"></div>
+ </section>
+
+ <!-- 13 send results -->
+ <section class="scene" id="s13" data-dur="11" data-name="Send results">
+  <div class="kicker in">Results</div>
+  <div class="head t in" style="--d:.3s">Send your results.</div>
+  <div class="sub t in" style="--d:1.2s">Upload a results file, or add matches one by one. Players see them in the app.</div>
+  <div class="appslot in" style="--d:.3s" data-app="results"></div>
+ </section>
+
+ <!-- 14 no fees -->
+ <section class="scene" id="s14" data-dur="10" data-name="No fees">
+  <div class="kicker in">For organizers and apps</div>
+  <div class="rows">
+   <div class="row in" style="--d:.4s"><h3>No fees.</h3><p>OPEN asks for match results, never money.</p></div>
+   <div class="row in" style="--d:2.4s"><h3>No lock-in.</h3><p>Keep reporting anywhere else too.</p></div>
+   <div class="row in" style="--d:4.4s"><h3>No premium tier.</h3><p>Everyone gets the same. Money buys no say.</p></div>
+   <div class="row in" style="--d:6.4s"><h3>Apps are welcome.</h3><p>Apps will be able to send results too.</p></div>
+  </div>
+ </section>
+
+ <!-- 15 end: the same closing slide as the teaser video -->
+ <section class="scene" id="s15" data-dur="9" data-name="End">
+  <div class="kicker in" style="top:360px;--d:.4s">Want to know more?</div>
+  <div class="in" style="position:absolute;left:96px;top:430px;display:flex;align-items:center;gap:60px;--d:1.2s"><span class="url">openpb.org</span><span class="arrow" style="width:190px"><svg viewBox="0 0 100 60"><path d="M5 30H90M65 8l25 22-25 22" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+  <div class="sub in" style="top:760px;font-size:44px;max-width:1250px;--d:2.6s">Get updates. Join in. Help build it.</div>
+ </section>
+</div></div></div>
+
+<script>
+/* ---------- mock app builders (placeholder bars, no real UI text) ---------- */
+const L=(w,d)=>`<i class="ln${d?' d':''}" style="width:${w}px"></i>`;
+const ICON={
+ Home:'<path d="M4 12l8-7 8 7v8H4z"/>',
+ Record:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ Players:'<circle cx="9" cy="9" r="3.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="8" r="2.6"/>',
+ Organize:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'};
+const NAV=['Home','Record','Players','Organize'];
+const side=(on,will)=>`<div class="side">${NAV.map(n=>`<div class="ni${n===on?' on'+(will?' was':''):''}${n===will?' will':''}"><svg viewBox="0 0 24 24">${ICON[n]}</svg>${n}</div>`).join('')}</div>`;
+const topbar=()=>`<div class="top"><span>OPEN</span><span class="r"><i class="circ"></i><i class="circ f"></i></span></div>`;
+const CUR='<svg viewBox="0 0 34 34"><path d="M5 3l22 11-9.5 2.5L13 26z"/></svg>';
+const dial=(x,y,s,dd)=>`<svg class="dial" style="left:${x}px;top:${y}px;--dd:${dd||1}s" width="${s}" height="${s}" viewBox="0 0 160 160"><circle class="tr" cx="80" cy="80" r="64"/><circle class="ar" cx="80" cy="80" r="64"/></svg>`;
+function app({out,on,will,screens,pts,cd,cdel,menu,extra}){
+ const [p0,p1,p2]=pts;
+ const v=`--x0:${p0[0]}px;--y0:${p0[1]}px;--x1:${p1[0]}px;--y1:${p1[1]}px;--x2:${(p2||p1)[0]}px;--y2:${(p2||p1)[1]}px;--cd:${cd||5}s;--cdel:${cdel||2.4}s`;
+ return `<div class="app${out?' out':''}" style="${v}">${topbar()}${out?'':side(on,will)}<div class="main">${screens}</div>${menu||''}${extra||''}<div class="rip a"></div>${p2?'<div class="rip b"></div>':''}<div class="cur">${CUR}</div></div>`;
+}
+const SCR={
+ blank:()=>`<div class="scr"><div class="ttl">${L(220)}</div><div class="card" style="left:36px;top:110px;width:678px;height:130px">${L(300)}<div style="height:14px"></div>${L(460,1)}<div style="height:14px"></div>${L(380,1)}</div><div class="card" style="left:36px;top:262px;width:678px;height:130px">${L(260)}<div style="height:14px"></div>${L(520,1)}</div></div>`,
+ home:()=>`<div class="scr"><div class="av" style="left:36px;top:30px"></div><div class="ab" style="left:108px;top:42px">${L(220)}<div style="height:12px"></div>${L(140,1)}</div>
+  <div class="card" style="left:36px;top:118px;width:250px;height:250px">${dial(30,20,170,.9)}<div class="ab" style="left:78px;top:88px">${L(94)}</div></div>
+  <div class="card" style="left:306px;top:118px;width:408px;height:250px"><div style="height:6px"></div>${L(150)}<div style="height:26px"></div><div style="display:flex;gap:12px;margin-bottom:26px">${L(110,1)}${L(110,1)}${L(110,1)}</div>${L(300,1)}<div style="height:18px"></div>${L(260,1)}<div style="height:18px"></div>${L(330,1)}</div>
+  <div class="card" style="left:36px;top:392px;width:678px;height:200px">${L(170)}<div style="height:22px"></div><div style="display:flex;justify-content:space-between;margin-bottom:20px">${L(300,1)}${L(60)}</div><div style="display:flex;justify-content:space-between;margin-bottom:20px">${L(260,1)}${L(60)}</div><div style="display:flex;justify-content:space-between">${L(330,1)}${L(60)}</div></div></div>`,
+ signup:()=>`<div class="scr"><div class="ab" style="left:270px;top:56px;font-size:34px;font-weight:500;letter-spacing:-.02em">${L(210)}</div>
+  <div class="fld" style="left:270px;top:130px;width:420px">${L(150,1)}</div><div class="fld" style="left:270px;top:200px;width:420px">${L(200,1)}</div><div class="fld" style="left:270px;top:270px;width:420px">${L(120,1)}</div>
+  <div class="btn" style="left:270px;top:400px;width:420px">Create account</div></div>`,
+ record:()=>`<div class="scr"><div class="ttl">${L(250)}</div>
+  <div class="card" style="left:36px;top:98px;width:330px;height:190px">${L(90)}<div class="fld" style="left:22px;top:48px;width:284px">${L(130,1)}</div><div class="fld" style="left:22px;top:112px;width:284px">${L(110,1)}</div></div>
+  <div class="card" style="left:384px;top:98px;width:330px;height:190px">${L(90)}<div class="fld" style="left:22px;top:48px;width:284px">${L(120,1)}</div><div class="fld" style="left:22px;top:112px;width:284px">${L(140,1)}</div></div>
+  <div class="fld" style="left:36px;top:316px;width:140px">${L(50,1)}</div><div class="fld" style="left:196px;top:316px;width:140px">${L(50,1)}</div>
+  <div class="btn" style="left:36px;top:424px;width:220px">Record match</div></div>`,
+ confirm:()=>`<div class="scr"><div class="ttl">${L(150)}</div>
+  <div class="card" style="left:36px;top:96px;width:678px;height:230px"><div style="display:flex;justify-content:space-between;margin-bottom:24px">${L(330)}${L(40)}</div><div style="display:flex;justify-content:space-between;margin-bottom:24px">${L(290,1)}${L(40,1)}</div>
+   <div class="pill" style="left:22px;top:152px;animation:fout .3s ease var(--c1) both">Waiting for the other team</div><div class="pill f lt" style="left:22px;top:152px;animation:fin .4s ease var(--c1) both">Confirmed</div></div>
+  <div class="btn" style="left:36px;top:360px;width:180px">Confirm</div><div class="btn o" style="left:236px;top:360px;width:180px">Dispute</div></div>`,
+ players:()=>{const r=(y,w1,w2)=>`<div class="card" style="left:36px;top:${y}px;width:678px;height:76px;padding:0 24px;display:flex;align-items:center;gap:20px"><i class="circ f" style="width:40px;height:40px"></i><span>${L(w1)}<div style="height:10px"></div>${L(w2,1)}</span></div>`;
+  return `<div class="scr"><div class="fld" style="left:36px;top:30px;width:678px">${L(130,1)}</div>${r(112,200,120)}${r(204,170,150)}${r(296,230,110)}${r(388,190,140)}</div>`},
+ compare:()=>`<div class="scr"><div class="ttl">${L(200)}</div><div class="card" style="left:36px;top:98px;width:330px;height:300px"><div style="display:flex;gap:16px;align-items:center;margin-bottom:26px"><i class="circ f" style="width:48px;height:48px"></i>${L(130)}</div>${L(200,1)}<div style="height:20px"></div>${L(150,1)}<div style="height:20px"></div>${L(240,1)}</div><div class="card" style="left:384px;top:98px;width:330px;height:300px"><div style="display:flex;gap:16px;align-items:center;margin-bottom:26px"><i class="circ f" style="width:48px;height:48px"></i>${L(110)}</div>${L(170,1)}<div style="height:20px"></div>${L(220,1)}<div style="height:20px"></div>${L(160,1)}</div></div>`,
+ data:()=>`<div class="scr"><div class="ttl">${L(180)}</div>
+  <div class="card" style="left:36px;top:100px;width:678px;height:170px">${L(240)}<div style="height:14px"></div>${L(440,1)}<div class="btn" style="left:22px;top:92px;width:230px;height:52px">Download</div></div>
+  <div class="card" style="left:36px;top:296px;width:678px;height:170px">${L(260)}<div style="height:14px"></div>${L(400,1)}<div class="btn o" style="left:22px;top:92px;width:230px;height:52px">Delete account</div></div></div>`,
+ orgEmpty:()=>`<div class="scr"><div class="ttl">${L(180)}</div><div class="card" style="left:36px;top:110px;width:678px;height:260px;text-align:center"><div class="ab" style="left:219px;top:48px">${L(240)}</div><div class="ab" style="left:169px;top:90px">${L(340,1)}</div><div class="btn" style="left:200px;top:170px;width:260px">Create an organizer</div></div></div>`,
+ orgWait:()=>`<div class="scr"><div class="ttl">${L(180)}</div><div class="card" style="left:36px;top:110px;width:678px;height:200px"><div style="display:flex;gap:16px;align-items:center">${L(220)}</div><div style="height:22px"></div>${L(420,1)}<div class="pill" style="left:22px;top:112px;animation:fout .3s ease calc(var(--c2) + 2.2s) both">Waiting for verification</div><div class="pill f lt" style="left:22px;top:112px;animation:fin .4s ease calc(var(--c2) + 2.2s) both">Verified</div></div></div>`,
+ events:()=>{const r=(y,a,b)=>`<div class="card" style="left:36px;top:${y}px;width:678px;height:76px;padding:0 24px;display:flex;align-items:center;justify-content:space-between"><span>${L(a)}<div style="height:10px"></div>${L(b,1)}</span>${L(36,1)}</div>`;
+  return `<div class="scr"><div class="ttl">${L(150)}</div><div class="btn" style="left:560px;top:26px;width:160px;height:52px">New Event</div>${r(112,230,150)}${r(204,190,170)}${r(296,260,120)}</div>`},
+ eventForm:()=>`<div class="scr"><div class="ttl">${L(180)}</div><div class="fld" style="left:36px;top:100px;width:678px">${L(190,1)}</div><div class="fld" style="left:36px;top:176px;width:330px">${L(110,1)}</div><div class="fld" style="left:384px;top:176px;width:330px">${L(110,1)}</div><div class="fld" style="left:36px;top:252px;width:678px">${L(150,1)}</div><div class="btn" style="left:36px;top:340px;width:180px">Save</div></div>`,
+ results:()=>`<div class="scr"><div class="ttl">${L(220)}</div>
+  <div class="drop" style="left:36px;top:100px;width:678px;height:300px"></div>
+  <div class="ab" style="left:246px;top:150px">${L(240,1)}</div>
+  <div class="btn" style="left:36px;top:300px;width:220px;display:none"></div>
+  <div class="btn" style="left:246px;top:204px;width:258px">Upload results</div>
+  <div class="chip" style="left:36px;top:420px;width:300px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l5 5v13H6z"/></svg>${L(120,1)}</div>
+  <div class="bar2" style="left:36px;top:488px;width:678px"><i></i></div>
+  <div class="pill f lt" style="left:36px;top:520px;--sw:calc(var(--c1) + 2.4s)">Sent</div></div>`
+};
+const APPS={
+ signup:()=>app({out:1,screens:SCR.signup(),pts:[[760,300],[480,492]],cd:4,cdel:2.6}),
+ record:()=>app({on:'Home',will:'Record',screens:`<div class="scr gone">${SCR.home().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.record().replace('class="scr"','class="scr late"'),pts:[[700,330],[105,173],[356,516]],cd:6.5,cdel:2.2}),
+ confirm:()=>app({on:'Record',screens:SCR.confirm().replace('class="scr"','class="scr"'),pts:[[700,420],[336,452]],cd:5,cdel:2.6}),
+ home:()=>app({on:'Record',will:'Home',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.home().replace('class="scr"','class="scr late"'),pts:[[700,450],[105,111],[470,250]],cd:6.5,cdel:2.2}),
+ players:()=>app({on:'Home',will:'Players',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.players().replace('class="scr"','class="scr late"'),pts:[[700,480],[105,235],[585,220]],cd:6.5,cdel:2.2}),
+ data:()=>app({on:'Home',screens:`<div class="scr gone" style="--sw:var(--c2)">${SCR.home().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.data().replace('class="scr"','class="scr late" style="--sw:var(--c2)"'),pts:[[640,300],[912,32],[818,153]],cd:6.5,cdel:2.2,
+   menu:`<div class="menu"><div class="mi">Profile</div><div class="mi hot">Your data</div><div class="mi">Settings</div><div class="mi">Sign out</div></div>`}),
+ organizer:()=>app({on:'Home',will:'Organize',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.orgEmpty().replace('class="scr"','class="scr late"'),pts:[[700,480],[105,297],[376,382]],cd:6.5,cdel:2.2}),
+ events:()=>app({on:'Organize',screens:`<div class="scr gone">${SCR.events().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.eventForm().replace('class="scr"','class="scr late"'),pts:[[640,420],[850,118]],cd:4.5,cdel:2.6}),
+ results:()=>app({on:'Organize',screens:SCR.results(),pts:[[680,500],[585,296]],cd:4,cdel:2.6})
+};
+/* The org scene needs the verification pill after a second click: build it from orgEmpty then orgWait */
+APPS.organizer=()=>app({on:'Home',will:'Organize',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.orgEmpty().replace('class="scr"','class="scr late" style="animation:fin .5s ease var(--c1) both,fout .4s ease var(--c2) forwards"')+SCR.orgWait().replace('class="scr"','class="scr late" style="--sw:var(--c2)"'),pts:[[700,480],[105,297],[540,372]],cd:5.5,cdel:2.2,});
+document.querySelectorAll('[data-app]').forEach(e=>e.insertAdjacentHTML('beforeend',APPS[e.dataset.app]()));
+
+/* ---------- scene player ---------- */
+const stage=document.getElementById('stage'),wrap=document.getElementById('wrap'),box=document.getElementById('box');
+const scenes=[...document.querySelectorAll('.scene')];
+const durs=scenes.map(s=>+s.dataset.dur), total=durs.reduce((a,b)=>a+b,0);
+const starts=durs.map((d,i)=>durs.slice(0,i).reduce((a,b)=>a+b,0));
+let t=0,playing=true,last=performance.now(),cur=-1;
+function fit(){const k=Math.min(1,(innerWidth-48)/1920);wrap.style.transform='scale('+k+')';box.style.width=1920*k+'px';box.style.height=1080*k+'px'}
+addEventListener('resize',fit);fit();
+function show(i){if(i===cur)return;scenes.forEach((s,j)=>{if(j===i){s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}else s.classList.remove('on')});cur=i;document.querySelectorAll('#sc button').forEach((b,j)=>b.style.opacity=j===i?1:.5)}
+function seek(x){t=Math.max(0,Math.min(total-.01,x));cur=-1;show(idx())}
+function idx(){let i=0;while(i<scenes.length-1&&t>=starts[i+1])i++;return i}
+function fmt(x){x=Math.floor(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.className='ghost';b.textContent=(i+1)+' '+s.dataset.name;b.onclick=()=>seek(starts[i]);document.getElementById('sc').appendChild(b)});
+function tick(n){const dt=(n-last)/1000;last=n;if(playing){t+=dt;if(t>=total)t=total-.01,playing=false,pp.textContent='Play'}show(idx());tm.textContent=fmt(t)+' / '+fmt(total);requestAnimationFrame(tick)}
+const pp=document.getElementById('pp'),tm=document.getElementById('tm');
+pp.onclick=()=>{if(t>=total-.02)seek(0);playing=!playing;pp.textContent=playing?'Pause':'Play'};
+document.getElementById('rs').onclick=()=>{seek(0);playing=true;pp.textContent='Pause'};
+document.getElementById('th').onclick=e=>{const d=stage.classList.contains('dark');stage.classList.toggle('dark',!d);stage.classList.toggle('ivory',d);e.target.textContent=d?'Switch to black':'Switch to ivory'};
+requestAnimationFrame(tick);
+</script></body></html>
