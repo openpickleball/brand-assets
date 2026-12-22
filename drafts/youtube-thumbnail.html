@@ -6,16 +6,22 @@
 *{box-sizing:border-box;margin:0}
 body{background:#1a1a1a;padding:20px;width:1320px}
 /* YouTube thumbnail: 1280 x 720, ivory theme. Big headline, ball rising from the bottom. */
-#thumb{width:1280px;height:720px;position:relative;overflow:hidden;background:#f7f3e8;color:#17150f}
+.thumb{width:1280px;height:720px;margin-bottom:20px;position:relative;overflow:hidden;background:#f7f3e8;color:#17150f}
 .ball{position:absolute;inset:0;background:url(../images/horizon-wide-3840.jpg) center 245px/1280px auto no-repeat;filter:url(#ball-green);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3840' height='1920' viewBox='0 0 3840 1920'%3E%3Ccircle cx='1813.7' cy='4291.3' r='3521.9'/%3E%3C/svg%3E") center 245px/1280px auto no-repeat}
 .fade{position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(rgba(247,243,232,0),#f7f3e8 99%)}
 .fadetop{position:absolute;left:0;right:0;top:265px;height:80px;background:linear-gradient(#f7f3e8,rgba(247,243,232,0))}
 .brand{position:absolute;left:64px;top:56px;display:flex;align-items:center;gap:22px;font-family:"Krona One";font-size:48px;letter-spacing:.1em}
 .brand img{width:68px;height:68px}
 h1{position:absolute;left:64px;top:170px;width:1000px;font-family:"Instrument Sans";font-weight:500;font-size:112px;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
+/* Walkthrough video: short headline, then who it is for. */
+.walk h1{font-size:132px;width:1100px}
+.walk p{position:absolute;left:66px;top:326px;font-family:"Instrument Sans";font-size:52px;letter-spacing:-.01em;color:#4d493f;z-index:1}
 </style></head><body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><filter id="ball-green" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.039 0.176 0.314 0.451 0.588 0.729"/><feFuncG type="table" tableValues="0.047 0.218 0.388 0.559 0.729 0.831"/><feFuncB type="table" tableValues="0.020 0.044 0.069 0.093 0.118 0.275"/></feComponentTransfer></filter></svg>
-<div id="thumb"><div class="ball"></div><div class="fadetop"></div><div class="fade"></div>
+<div class="thumb" id="thumb"><div class="ball"></div><div class="fadetop"></div><div class="fade"></div>
 <div class="brand"><img src="../logo/open-mark-ink.svg" alt="">OPEN</div>
 <h1>Your pickleball rating, always free.</h1></div>
+<div class="thumb walk" id="thumb-walk"><div class="ball"></div><div class="fadetop"></div><div class="fade"></div>
+<div class="brand"><img src="../logo/open-mark-ink.svg" alt="">OPEN</div>
+<h1>How OPEN works.</h1><p>For players and organizers</p></div>
 </body></html>
