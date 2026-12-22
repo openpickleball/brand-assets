@@ -108,18 +108,18 @@ A 2 min 24 s tour of OPEN for players and organizers, with no voiceover. It is b
 |---|-------|------|-----------|
 | 1 | Intro | 7 s | "How OPEN works." |
 | 2 | Chapter | 4 s | "For players" |
-| 3 | Sign up | 11 s | "Make a free account." |
-| 4 | Record | 12 s | "Record your match." A league or tournament organizer can upload the results |
+| 3 | Sign up | 11 s | "Make a free account." Check your email, then the Home page |
+| 4 | Record | 12 s | "Record your match." A league or tournament organizer can upload the results. A checkmark shows the match is recorded |
 | 5 | Confirm | 12 s | "Both teams confirm." Dispute before you confirm |
 | 6 | Rated | 10 s | A confirmed match goes through the open code and becomes a rating |
-| 7 | Profile | 12 s | "See where you stand." |
-| 8 | Players | 10 s | "Find any player." Compare records |
-| 9 | Your data | 11 s | "It is your data." Download it or delete the account |
+| 7 | Profile | 12 s | "See where you stand." Home, then the rating details |
+| 8 | Players | 10 s | "Find any player." Opening a player shows their profile, then a comparison |
+| 9 | Your data | 11 s | "It is your data." Ask for an emailed copy, or delete the account |
 | 10 | Chapter | 4 s | "For organizers" |
-| 11 | Set up | 11 s | "Set up as an organizer." OPEN verifies it |
-| 12 | Events | 10 s | "Create your events." |
-| 13 | Results | 11 s | "Send your results." Upload a file or add matches one by one |
-| 14 | No fees | 10 s | No fees. No lock-in. No premium tier. Apps will be able to send results too |
+| 11 | Become an organizer | 11 s | "Become an organizer." OPEN verifies it |
+| 12 | Events | 10 s | "Create your events." Save one and it joins the list |
+| 13 | Results | 11 s | "Send your results." Upload a file or add matches one by one. Apps OPEN approves will be able to send results for an organizer too |
+| 14 | No fees | 10 s | No fees. No exclusivity. No premium tier |
 | 15 | Call to action | 9 s | "Want to know more? openpb.org (arrow). Get updates. Join in. Help build it." |
 
 ## Music
