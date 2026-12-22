@@ -25,10 +25,10 @@ The app is open to players. The ratings in it are demonstrations for now, and no
 1:08 Find any player
 1:18 It is your data
 1:29 For organizers
-1:33 Set up as an organizer
+1:33 Become an organizer
 1:44 Create your events
 1:54 Send your results
-2:05 No fees, no lock-in
+2:05 No fees, no exclusivity
 2:15 Want to know more?
 
 More at openpb.org. Get updates, join in, and help build it.

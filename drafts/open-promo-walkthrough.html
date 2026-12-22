@@ -11,8 +11,8 @@ body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padd
 .bar .t{color:#999;min-width:90px}
 #wrap{position:relative;transform-origin:top left}
 .stage{width:1920px;height:1080px;position:relative;overflow:hidden;background:var(--bgc);color:var(--fg)}
-.stage.dark{--bgc:#000;--fg:#fff;--muted:#bdbdbd;--faint:#8a8a8a;--line:#3d3d3d;--card:#0e0e0e;--hl:#262626;--acc:#fff}
-.stage.ivory{--bgc:#f7f3e8;--fg:#17150f;--muted:#4d493f;--faint:#6c6658;--line:#d8d1bf;--card:#fffdf7;--hl:#ece6d3;--acc:#5f7f12}
+.stage.dark{--bgc:#000;--fg:#fff;--muted:#bdbdbd;--faint:#8a8a8a;--line:#3d3d3d;--card:#0e0e0e;--hl:#262626;--acc:#fff;--rip:#9a9a9a}
+.stage.ivory{--bgc:#f7f3e8;--fg:#17150f;--muted:#4d493f;--faint:#6c6658;--line:#d8d1bf;--card:#fffdf7;--hl:#ece6d3;--acc:#5f7f12;--rip:#6f9a1a}
 .stage.dark .m-ink,.stage.ivory .m-white{display:none}
 
 .hdr{position:absolute;left:96px;top:72px;z-index:5;display:flex;align-items:center;gap:24px;font-family:"Krona One";font-size:44px;letter-spacing:.1em;line-height:1}
@@ -56,7 +56,7 @@ body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padd
 /* mock app */
 .appslot{position:absolute;left:864px;top:190px;width:960px;height:700px}
 .app{position:absolute;inset:0;border-radius:28px;border:2px solid var(--line);background:var(--card);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.14);
-  --c1:calc(var(--cdel,2.4s) + var(--cd,5s)*.42);--c2:calc(var(--cdel,2.4s) + var(--cd,5s)*.9)}
+  --c1:calc(var(--cdel,2.4s) + var(--cd,5s)*.42);--c2:calc(var(--cdel,2.4s) + var(--cd,5s)*.84)}
 .stage.dark .app{box-shadow:none}
 .top{position:absolute;left:0;right:0;top:0;height:64px;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 28px;font-family:"Krona One";font-size:20px;letter-spacing:.1em}
 .top .r{display:flex;gap:16px;align-items:center}
@@ -66,16 +66,30 @@ body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padd
 .ni{height:54px;border-radius:14px;display:flex;align-items:center;gap:16px;padding:0 16px;margin-bottom:8px;font-size:22px;font-weight:500;color:var(--muted)}
 .ni svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ni.on{background:var(--hl);color:var(--fg)}
+.acct{position:absolute;left:14px;bottom:16px;width:182px;height:56px;border-radius:14px;display:flex;align-items:center;gap:14px;padding:0 14px}
+.acct .circ{flex:none}
 .ni.will{animation:act .35s ease var(--c1) both}
 .ni.was{animation:deact .35s ease var(--c1) both}
 @keyframes act{from{background:transparent;color:var(--muted)}to{background:var(--hl);color:var(--fg)}}
 @keyframes deact{from{background:var(--hl);color:var(--fg)}to{background:transparent;color:var(--muted)}}
 .main{position:absolute;left:210px;right:0;top:64px;bottom:0}
-.app.out .main{left:0}
+.app.out>.main{left:0}
 .scr{position:absolute;inset:0}
+/* a signed-in window that replaces the signed-out one */
+.next-app{position:absolute;inset:-2px;opacity:0;z-index:2}
+.scene.on .next-app{animation:fin .5s ease calc(var(--c1) + 2.6s) both}
+.tick{border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center}
+.tick svg{width:56%;height:56%;fill:none;stroke:var(--card);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.stage.dark .tick svg{stroke:#000}
+.toast{position:absolute;left:443px;top:596px;width:284px;height:64px;border-radius:32px;background:var(--card);border:2px solid var(--acc);display:flex;align-items:center;gap:14px;padding:0 20px;font-size:22px;font-weight:500;opacity:0;box-shadow:0 14px 40px rgba(0,0,0,.14);z-index:3}
+.stage.dark .toast{box-shadow:none}
+.card.new{border-color:var(--acc)}
+.scene.on .toast.late3{animation-delay:calc(var(--c3) + .55s)}
+.scene.on .toast{animation:fin .35s ease calc(var(--c2) + .25s) both}
 .scr.late,.lt{opacity:0}
-.app .scr.late,.app .lt{animation:fin .5s ease var(--sw,var(--c1)) both}
-.scr.gone{animation:fout .4s ease var(--sw,var(--c1)) both}
+.app .lt{animation:fin .5s ease var(--sw,var(--c1)) both}
+.app .scr.late{animation:fin .35s ease calc(var(--sw,var(--c1)) + .2s) both}
+.scr.gone{animation:fout .2s ease var(--sw,var(--c1)) both}
 @keyframes fin{from{opacity:0}to{opacity:1}}
 @keyframes fout{from{opacity:1}to{opacity:0}}
 .ab{position:absolute}
@@ -96,11 +110,11 @@ body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padd
 .dial .ar{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:402;stroke-dashoffset:121;transform:rotate(-90deg);transform-origin:80px 80px}
 .scene.on .dial .ar{animation:draw 1.8s ease var(--dd,1s) both}
 @keyframes draw{from{stroke-dashoffset:402}}
-.menu{position:absolute;left:706px;top:68px;width:224px;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px;opacity:0;box-shadow:0 14px 40px rgba(0,0,0,.14);z-index:4}
+.menu{position:absolute;left:14px;top:400px;width:224px;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px;opacity:0;box-shadow:0 14px 40px rgba(0,0,0,.14);z-index:4}
 .stage.dark .menu{box-shadow:none}
-.scene.on .menu{animation:fin .35s ease var(--c1) both}
+.scene.on .menu{animation:fin .35s ease var(--c1) both,fout .3s ease calc(var(--c2) + .2s) forwards}
 .mi{height:50px;border-radius:10px;display:flex;align-items:center;padding:0 14px;font-size:21px;font-weight:500;color:var(--muted)}
-.mi.hot{background:var(--hl);color:var(--fg)}
+.mi.hot{animation:act .3s ease calc(var(--c2) - .35s) both}
 .bar2{position:absolute;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
 .bar2 i{display:block;height:100%;background:var(--acc);width:0;border-radius:7px}
 .scene.on .bar2 i{animation:fillw 2.2s ease var(--c1) both}
@@ -114,12 +128,24 @@ body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padd
 .cur svg{width:34px;height:34px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .cur path{fill:var(--fg);stroke:var(--card);stroke-width:2.2;stroke-linejoin:round}
 .scene.on .cur{animation:cur var(--cd,5s) cubic-bezier(.5,0,.2,1) var(--cdel,2.4s) both}
-@keyframes cur{0%{translate:var(--x0) var(--y0);opacity:0}8%{opacity:1}40%,52%{translate:var(--x1) var(--y1);opacity:1}86%,100%{translate:var(--x2,var(--x1)) var(--y2,var(--y1));opacity:1}}
-.rip{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:4px solid var(--fg);opacity:0;z-index:8;pointer-events:none}
-.scene.on .rip{animation:rip .7s ease-out both}
-.rip.a{translate:var(--x1) var(--y1);animation-delay:var(--c1)}
-.rip.b{translate:var(--x2) var(--y2);animation-delay:var(--c2)}
-@keyframes rip{0%{opacity:.9;scale:.3}100%{opacity:0;scale:1.5}}
+/* Two clicks: move to the first target, click, move to the second, click, then fade out. */
+@keyframes cur{0%{translate:var(--x0) var(--y0);opacity:0}8%{opacity:1}40%,52%{translate:var(--x1) var(--y1);opacity:1}80%,90%{translate:var(--x2,var(--x1)) var(--y2,var(--y1));opacity:1}100%{translate:var(--x2,var(--x1)) var(--y2,var(--y1));opacity:0}}
+/* One click: move, click, fade out. */
+/* Three clicks. */
+.app.three{--c1:calc(var(--cdel,2.4s) + var(--cd,5s)*.30);--c2:calc(var(--cdel,2.4s) + var(--cd,5s)*.56);--c3:calc(var(--cdel,2.4s) + var(--cd,5s)*.84)}
+.scene.on .app.three .cur{animation-name:cur3}
+@keyframes cur3{0%{translate:var(--x0) var(--y0);opacity:0}8%{opacity:1}28%,34%{translate:var(--x1) var(--y1)}54%,60%{translate:var(--x2) var(--y2)}82%,90%{translate:var(--x3) var(--y3);opacity:1}100%{translate:var(--x3) var(--y3);opacity:0}}
+.rip.c{translate:var(--x3) var(--y3)}
+.scene.on .rip.c{animation-delay:var(--c3)}
+@keyframes cur1{0%{translate:var(--x0) var(--y0);opacity:0}8%{opacity:1}40%,52%{translate:var(--x1) var(--y1);opacity:1}66%,100%{translate:var(--x1) var(--y1);opacity:0}}
+.scene.on .app.one .cur{animation-name:cur1}
+.rip{position:absolute;left:-44px;top:-44px;width:88px;height:88px;border-radius:50%;border:5px solid var(--rip);background:color-mix(in srgb,var(--rip) 28%,transparent);opacity:0;z-index:8;pointer-events:none}
+.scene.on .rip{animation:rip .8s ease-out forwards}
+.rip.a{translate:var(--x1) var(--y1)}
+.rip.b{translate:var(--x2) var(--y2)}
+.scene.on .rip.a{animation-delay:var(--c1)}
+.scene.on .rip.b{animation-delay:var(--c2)}
+@keyframes rip{0%{opacity:.85;scale:.25}60%{opacity:.6}100%{opacity:0;scale:1.3}}
 
 .chap{position:absolute;left:96px;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .big{font-size:190px;font-weight:500;letter-spacing:-.035em;line-height:1}
@@ -156,7 +182,7 @@ body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padd
  <section class="scene" id="s3" data-dur="11" data-name="Sign up">
   <div class="kicker in">Get started</div>
   <div class="head t in" style="--d:.3s">Make a free account.</div>
-  <div class="sub t in" style="--d:1.2s">Sign up in the app.</div>
+  <div class="sub t in" style="--d:1.2s">Sign up in the app, then check your email.</div>
   <div class="appslot in" style="--d:.3s" data-app="signup"></div>
  </section>
 
@@ -223,8 +249,8 @@ body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padd
  <!-- 11 become an organizer -->
  <section class="scene" id="s11" data-dur="11" data-name="Become an organizer">
   <div class="kicker in">Organize</div>
-  <div class="head t in" style="--d:.3s">Set up as an organizer.</div>
-  <div class="sub t in" style="--d:1.2s">Create your organizer. OPEN verifies it first.</div>
+  <div class="head t in" style="--d:.3s">Become an organizer.</div>
+  <div class="sub t in" style="--d:1.2s">OPEN verifies it before you begin.</div>
   <div class="appslot in" style="--d:.3s" data-app="organizer"></div>
  </section>
 
@@ -240,7 +266,7 @@ body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padd
  <section class="scene" id="s13" data-dur="11" data-name="Send results">
   <div class="kicker in">Results</div>
   <div class="head t in" style="--d:.3s">Send your results.</div>
-  <div class="sub t in" style="--d:1.2s">Upload a results file, or add matches one by one. Players see them in the app.</div>
+  <div class="sub t in" style="--d:1.2s">Upload a results file or add matches one by one. Apps OPEN approves will be able to send results for an organizer too.</div>
   <div class="appslot in" style="--d:.3s" data-app="results"></div>
  </section>
 
@@ -249,9 +275,8 @@ body{background:#1a1a1a;color:#ddd;font-family:"Instrument Sans",sans-serif;padd
   <div class="kicker in">For organizers and apps</div>
   <div class="rows">
    <div class="row in" style="--d:.4s"><h3>No fees.</h3><p>OPEN asks for match results, never money.</p></div>
-   <div class="row in" style="--d:2.4s"><h3>No lock-in.</h3><p>Keep reporting anywhere else too.</p></div>
-   <div class="row in" style="--d:4.4s"><h3>No premium tier.</h3><p>Everyone gets the same. Money buys no say.</p></div>
-   <div class="row in" style="--d:6.4s"><h3>Apps are welcome.</h3><p>Apps will be able to send results too.</p></div>
+   <div class="row in" style="--d:2.4s"><h3>No exclusivity.</h3><p>Send results to OPEN and wherever else you report.</p></div>
+   <div class="row in" style="--d:4.4s"><h3>No premium tier.</h3><p>Every feature is free, and money buys no influence.</p></div>
   </div>
  </section>
 
@@ -272,19 +297,30 @@ const ICON={
  Players:'<circle cx="9" cy="9" r="3.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="8" r="2.6"/>',
  Organize:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'};
 const NAV=['Home','Record','Players','Organize'];
-const side=(on,will)=>`<div class="side">${NAV.map(n=>`<div class="ni${n===on?' on'+(will?' was':''):''}${n===will?' will':''}"><svg viewBox="0 0 24 24">${ICON[n]}</svg>${n}</div>`).join('')}</div>`;
-const topbar=()=>`<div class="top"><span>OPEN</span><span class="r"><i class="circ"></i><i class="circ f"></i></span></div>`;
+const side=(on,will)=>`<div class="side">${NAV.map(n=>`<div class="ni${n===on?' on'+(will?' was':''):''}${n===will?' will':''}"><svg viewBox="0 0 24 24">${ICON[n]}</svg>${n}</div>`).join('')}<div class="acct"><i class="circ f"></i>${L(84,1)}</div></div>`;
+const topbar=()=>`<div class="top"><span>OPEN</span><span class="r"><i class="circ"></i></span></div>`;
 const CUR='<svg viewBox="0 0 34 34"><path d="M5 3l22 11-9.5 2.5L13 26z"/></svg>';
 const dial=(x,y,s,dd)=>`<svg class="dial" style="left:${x}px;top:${y}px;--dd:${dd||1}s" width="${s}" height="${s}" viewBox="0 0 160 160"><circle class="tr" cx="80" cy="80" r="64"/><circle class="ar" cx="80" cy="80" r="64"/></svg>`;
 function app({out,on,will,screens,pts,cd,cdel,menu,extra}){
- const [p0,p1,p2]=pts;
- const v=`--x0:${p0[0]}px;--y0:${p0[1]}px;--x1:${p1[0]}px;--y1:${p1[1]}px;--x2:${(p2||p1)[0]}px;--y2:${(p2||p1)[1]}px;--cd:${cd||5}s;--cdel:${cdel||2.4}s`;
- return `<div class="app${out?' out':''}" style="${v}">${topbar()}${out?'':side(on,will)}<div class="main">${screens}</div>${menu||''}${extra||''}<div class="rip a"></div>${p2?'<div class="rip b"></div>':''}<div class="cur">${CUR}</div></div>`;
+ const [p0,p1,p2,p3]=pts;
+ const v=`--x0:${p0[0]}px;--y0:${p0[1]}px;--x1:${p1[0]}px;--y1:${p1[1]}px;--x2:${(p2||p1)[0]}px;--y2:${(p2||p1)[1]}px;--x3:${(p3||p2||p1)[0]}px;--y3:${(p3||p2||p1)[1]}px;--cd:${cd||5}s;--cdel:${cdel||2.4}s`;
+ return `<div class="app${out?' out':''}${p3?' three':p2?'':' one'}" style="${v}">${topbar()}${out?'':side(on,will)}<div class="main">${screens}</div>${menu||''}${extra||''}<div class="rip a"></div>${p2?'<div class="rip b"></div>':''}${p3?'<div class="rip c"></div>':''}<div class="cur">${CUR}</div></div>`;
 }
+const TICK=(size,style)=>`<span class="tick" style="width:${size}px;height:${size}px;${style||''}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
 const SCR={
+ profile:()=>`<div class="scr"><div class="av" style="left:36px;top:30px;width:72px;height:72px"></div><div class="ab" style="left:128px;top:48px">${L(230)}<div style="height:12px"></div>${L(130,1)}</div><div class="btn o" style="left:534px;top:38px;width:180px;height:52px">Compare</div>
+  <div class="card" style="left:36px;top:134px;width:218px;height:130px">${L(90,1)}<div style="height:20px"></div><i class="ln" style="width:130px;height:30px;border-radius:15px"></i></div><div class="card" style="left:266px;top:134px;width:218px;height:130px">${L(110,1)}<div style="height:20px"></div><i class="ln" style="width:100px;height:30px;border-radius:15px"></i></div><div class="card" style="left:496px;top:134px;width:218px;height:130px">${L(80,1)}<div style="height:20px"></div><i class="ln" style="width:120px;height:30px;border-radius:15px"></i></div>
+  <div class="card" style="left:36px;top:288px;width:678px;height:300px">${L(170)}<div style="height:30px"></div>${[[300],[260],[330],[280]].map(w=>`<div style="display:flex;justify-content:space-between;margin-bottom:34px">${L(w[0],1)}${L(60)}</div>`).join('')}</div></div>`,
+ insights:()=>`<div class="scr"><div class="ttl">${L(200)}</div>
+  <div class="card" style="left:36px;top:96px;width:678px;height:260px">${L(150,1)}<svg style="position:absolute;left:22px;top:60px" width="630" height="170" viewBox="0 0 630 170" fill="none"><path d="M0 168H630M0 112H630M0 56H630" stroke="var(--line)" stroke-width="2"/><path d="M8 140L96 126L184 132L272 96L360 104L448 70L536 78L620 38" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="card" style="left:36px;top:380px;width:330px;height:220px">${L(120)}<div style="height:24px"></div>${L(240,1)}<div style="height:22px"></div>${L(200,1)}<div style="height:22px"></div>${L(260,1)}</div><div class="card" style="left:384px;top:380px;width:330px;height:220px">${L(140)}<div style="height:24px"></div>${L(210,1)}<div style="height:22px"></div>${L(250,1)}<div style="height:22px"></div>${L(180,1)}</div></div>`,
+ checkEmail:()=>`<div class="scr"><div class="ab" style="left:430px;top:110px">${TICK(100)}</div><div class="ab" style="left:0;right:0;top:246px;text-align:center;font-size:32px;font-weight:500;letter-spacing:-.02em">Check your email</div><div class="ab" style="left:310px;top:318px">${L(340,1)}</div><div class="ab" style="left:360px;top:348px">${L(240,1)}</div></div>`,
+ recorded:()=>`<div class="scr"><div class="ttl">${L(150)}</div>
+  <div class="card" style="left:36px;top:96px;width:678px;height:230px"><div style="display:flex;justify-content:space-between;margin-bottom:24px">${L(330)}${L(40)}</div><div style="display:flex;justify-content:space-between;margin-bottom:24px">${L(290,1)}${L(40,1)}</div>
+   <div class="pill" style="left:22px;top:152px">Waiting for the other team</div></div></div>`,
  blank:()=>`<div class="scr"><div class="ttl">${L(220)}</div><div class="card" style="left:36px;top:110px;width:678px;height:130px">${L(300)}<div style="height:14px"></div>${L(460,1)}<div style="height:14px"></div>${L(380,1)}</div><div class="card" style="left:36px;top:262px;width:678px;height:130px">${L(260)}<div style="height:14px"></div>${L(520,1)}</div></div>`,
  home:()=>`<div class="scr"><div class="av" style="left:36px;top:30px"></div><div class="ab" style="left:108px;top:42px">${L(220)}<div style="height:12px"></div>${L(140,1)}</div>
-  <div class="card" style="left:36px;top:118px;width:250px;height:250px">${dial(30,20,170,.9)}<div class="ab" style="left:78px;top:88px">${L(94)}</div></div>
+  <div class="card" style="left:36px;top:118px;width:250px;height:250px">${dial(38,38,170,.9)}<div class="ab" style="left:76px;top:116px">${L(94)}</div></div>
   <div class="card" style="left:306px;top:118px;width:408px;height:250px"><div style="height:6px"></div>${L(150)}<div style="height:26px"></div><div style="display:flex;gap:12px;margin-bottom:26px">${L(110,1)}${L(110,1)}${L(110,1)}</div>${L(300,1)}<div style="height:18px"></div>${L(260,1)}<div style="height:18px"></div>${L(330,1)}</div>
   <div class="card" style="left:36px;top:392px;width:678px;height:200px">${L(170)}<div style="height:22px"></div><div style="display:flex;justify-content:space-between;margin-bottom:20px">${L(300,1)}${L(60)}</div><div style="display:flex;justify-content:space-between;margin-bottom:20px">${L(260,1)}${L(60)}</div><div style="display:flex;justify-content:space-between">${L(330,1)}${L(60)}</div></div></div>`,
  signup:()=>`<div class="scr"><div class="ab" style="left:270px;top:56px;font-size:34px;font-weight:500;letter-spacing:-.02em">${L(210)}</div>
@@ -298,14 +334,14 @@ const SCR={
  confirm:()=>`<div class="scr"><div class="ttl">${L(150)}</div>
   <div class="card" style="left:36px;top:96px;width:678px;height:230px"><div style="display:flex;justify-content:space-between;margin-bottom:24px">${L(330)}${L(40)}</div><div style="display:flex;justify-content:space-between;margin-bottom:24px">${L(290,1)}${L(40,1)}</div>
    <div class="pill" style="left:22px;top:152px;animation:fout .3s ease var(--c1) both">Waiting for the other team</div><div class="pill f lt" style="left:22px;top:152px;animation:fin .4s ease var(--c1) both">Confirmed</div></div>
-  <div class="btn" style="left:36px;top:360px;width:180px">Confirm</div><div class="btn o" style="left:236px;top:360px;width:180px">Dispute</div></div>`,
+  <div class="btn" style="left:36px;top:360px;width:180px;animation:fout .4s ease calc(var(--c1) + .35s) forwards">Confirm</div><div class="btn o" style="left:236px;top:360px;width:180px;animation:fout .4s ease calc(var(--c1) + .35s) forwards">Dispute</div></div>`,
  players:()=>{const r=(y,w1,w2)=>`<div class="card" style="left:36px;top:${y}px;width:678px;height:76px;padding:0 24px;display:flex;align-items:center;gap:20px"><i class="circ f" style="width:40px;height:40px"></i><span>${L(w1)}<div style="height:10px"></div>${L(w2,1)}</span></div>`;
   return `<div class="scr"><div class="fld" style="left:36px;top:30px;width:678px">${L(130,1)}</div>${r(112,200,120)}${r(204,170,150)}${r(296,230,110)}${r(388,190,140)}</div>`},
  compare:()=>`<div class="scr"><div class="ttl">${L(200)}</div><div class="card" style="left:36px;top:98px;width:330px;height:300px"><div style="display:flex;gap:16px;align-items:center;margin-bottom:26px"><i class="circ f" style="width:48px;height:48px"></i>${L(130)}</div>${L(200,1)}<div style="height:20px"></div>${L(150,1)}<div style="height:20px"></div>${L(240,1)}</div><div class="card" style="left:384px;top:98px;width:330px;height:300px"><div style="display:flex;gap:16px;align-items:center;margin-bottom:26px"><i class="circ f" style="width:48px;height:48px"></i>${L(110)}</div>${L(170,1)}<div style="height:20px"></div>${L(220,1)}<div style="height:20px"></div>${L(160,1)}</div></div>`,
  data:()=>`<div class="scr"><div class="ttl">${L(180)}</div>
-  <div class="card" style="left:36px;top:100px;width:678px;height:170px">${L(240)}<div style="height:14px"></div>${L(440,1)}<div class="btn" style="left:22px;top:92px;width:230px;height:52px">Download</div></div>
+  <div class="card" style="left:36px;top:100px;width:678px;height:170px">${L(240)}<div style="height:14px"></div>${L(440,1)}<div class="btn" style="left:22px;top:92px;width:280px;height:52px;animation:fout .2s ease calc(var(--c3) + .35s) forwards">Email me a link</div><div class="pill f lt" style="left:22px;top:100px;--sw:calc(var(--c3) + .55s)">Request sent</div></div>
   <div class="card" style="left:36px;top:296px;width:678px;height:170px">${L(260)}<div style="height:14px"></div>${L(400,1)}<div class="btn o" style="left:22px;top:92px;width:230px;height:52px">Delete account</div></div></div>`,
- orgEmpty:()=>`<div class="scr"><div class="ttl">${L(180)}</div><div class="card" style="left:36px;top:110px;width:678px;height:260px;text-align:center"><div class="ab" style="left:219px;top:48px">${L(240)}</div><div class="ab" style="left:169px;top:90px">${L(340,1)}</div><div class="btn" style="left:200px;top:170px;width:260px">Create an organizer</div></div></div>`,
+ orgEmpty:()=>`<div class="scr"><div class="ttl">${L(180)}</div><div class="card" style="left:36px;top:110px;width:678px;height:260px;text-align:center"><div class="ab" style="left:219px;top:48px">${L(240)}</div><div class="ab" style="left:169px;top:90px">${L(340,1)}</div><div class="btn" style="left:190px;top:170px;width:280px">Become an organizer</div></div></div>`,
  orgWait:()=>`<div class="scr"><div class="ttl">${L(180)}</div><div class="card" style="left:36px;top:110px;width:678px;height:200px"><div style="display:flex;gap:16px;align-items:center">${L(220)}</div><div style="height:22px"></div>${L(420,1)}<div class="pill" style="left:22px;top:112px;animation:fout .3s ease calc(var(--c2) + 2.2s) both">Waiting for verification</div><div class="pill f lt" style="left:22px;top:112px;animation:fin .4s ease calc(var(--c2) + 2.2s) both">Verified</div></div></div>`,
  events:()=>{const r=(y,a,b)=>`<div class="card" style="left:36px;top:${y}px;width:678px;height:76px;padding:0 24px;display:flex;align-items:center;justify-content:space-between"><span>${L(a)}<div style="height:10px"></div>${L(b,1)}</span>${L(36,1)}</div>`;
   return `<div class="scr"><div class="ttl">${L(150)}</div><div class="btn" style="left:560px;top:26px;width:160px;height:52px">New Event</div>${r(112,230,150)}${r(204,190,170)}${r(296,260,120)}</div>`},
@@ -320,21 +356,30 @@ const SCR={
   <div class="pill f lt" style="left:36px;top:520px;--sw:calc(var(--c1) + 2.4s)">Sent</div></div>`
 };
 const APPS={
- signup:()=>app({out:1,screens:SCR.signup(),pts:[[760,300],[480,492]],cd:4,cdel:2.6}),
- record:()=>app({on:'Home',will:'Record',screens:`<div class="scr gone">${SCR.home().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.record().replace('class="scr"','class="scr late"'),pts:[[700,330],[105,173],[356,516]],cd:6.5,cdel:2.2}),
+ signup:()=>app({out:1,screens:SCR.signup().replace('class="scr"','class="scr gone"')+SCR.checkEmail().replace('class="scr"','class="scr late"'),pts:[[760,300],[480,492]],cd:4,cdel:2.6,
+   extra:`<div class="app next-app">${topbar()}${side('Home')}<div class="main">${SCR.home()}</div></div>`}),
+ record:()=>app({on:'Home',will:'Record',screens:`<div class="scr gone">${SCR.home().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.record().replace('class="scr"','class="scr late" style="animation:fin .35s ease calc(var(--c1) + .2s) both,fout .2s ease calc(var(--c2) + 1.3s) forwards"')+SCR.recorded().replace('class="scr"','class="scr late" style="--sw:calc(var(--c2) + 1.3s)"'),pts:[[700,330],[105,173],[356,516]],cd:6.5,cdel:2.2,
+   extra:`<div class="toast">${TICK(34)}Match recorded</div>`}),
  confirm:()=>app({on:'Record',screens:SCR.confirm().replace('class="scr"','class="scr"'),pts:[[700,420],[336,452]],cd:5,cdel:2.6}),
- home:()=>app({on:'Record',will:'Home',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.home().replace('class="scr"','class="scr late"'),pts:[[700,450],[105,111],[470,250]],cd:6.5,cdel:2.2}),
- players:()=>app({on:'Home',will:'Players',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.players().replace('class="scr"','class="scr late"'),pts:[[700,480],[105,235],[585,220]],cd:6.5,cdel:2.2}),
- data:()=>app({on:'Home',screens:`<div class="scr gone" style="--sw:var(--c2)">${SCR.home().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.data().replace('class="scr"','class="scr late" style="--sw:var(--c2)"'),pts:[[640,300],[912,32],[818,153]],cd:6.5,cdel:2.2,
+ home:()=>app({on:'Record',will:'Home',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.home().replace('class="scr"','class="scr late" style="animation:fin .35s ease calc(var(--c1) + .2s) both,fout .2s ease calc(var(--c2) + .25s) forwards"')+SCR.insights().replace('class="scr"','class="scr late" style="--sw:calc(var(--c2) + .25s)"'),pts:[[700,450],[105,111],[371,307]],cd:6.5,cdel:2.2}),
+ players:()=>app({on:'Home',will:'Players',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.players().replace('class="scr"','class="scr late" style="animation:fin .35s ease calc(var(--c1) + .2s) both,fout .2s ease calc(var(--c2) + .25s) forwards"')+SCR.profile().replace('class="scr"','class="scr late" style="animation:fin .35s ease calc(var(--c2) + .45s) both,fout .2s ease calc(var(--c3) + .25s) forwards"')+SCR.compare().replace('class="scr"','class="scr late" style="--sw:calc(var(--c3) + .25s)"'),pts:[[700,480],[105,235],[585,214],[842,135]],cd:6.8,cdel:2}),
+ data:()=>app({on:'Home',screens:`<div class="scr gone" style="--sw:var(--c2)">${SCR.home().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.data().replace('class="scr"','class="scr late" style="--sw:var(--c2)"'),pts:[[560,300],[46,656],[126,485],[398,292]],cd:7.5,cdel:2.2,
+   extra:`<div class="toast late3">${TICK(34)}Check your email</div>`,
    menu:`<div class="menu"><div class="mi">Profile</div><div class="mi hot">Your data</div><div class="mi">Settings</div><div class="mi">Sign out</div></div>`}),
  organizer:()=>app({on:'Home',will:'Organize',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.orgEmpty().replace('class="scr"','class="scr late"'),pts:[[700,480],[105,297],[376,382]],cd:6.5,cdel:2.2}),
- events:()=>app({on:'Organize',screens:`<div class="scr gone">${SCR.events().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.eventForm().replace('class="scr"','class="scr late"'),pts:[[640,420],[850,118]],cd:4.5,cdel:2.6}),
+ events:()=>app({on:'Organize',screens:`<div class="scr gone">${SCR.events().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.eventForm().replace('class="scr"','class="scr late" style="animation:fin .35s ease calc(var(--c1) + .2s) both,fout .2s ease calc(var(--c2) + .25s) forwards"')+SCR.events().replace('class="scr"','class="scr late" style="--sw:calc(var(--c2) + .25s)"').replace(/<\/div>$/,`<div class="card new" style="left:36px;top:388px;width:678px;height:76px;padding:0 24px;display:flex;align-items:center;justify-content:space-between"><span>${L(210)}<div style="height:10px"></div>${L(140,1)}</span>${L(36,1)}</div></div>`),pts:[[640,420],[850,118],[344,440]],cd:6,cdel:2.4,
+   extra:`<div class="toast">${TICK(34)}Event saved</div>`}),
  results:()=>app({on:'Organize',screens:SCR.results(),pts:[[680,500],[585,296]],cd:4,cdel:2.6})
 };
 /* The org scene needs the verification pill after a second click: build it from orgEmpty then orgWait */
-APPS.organizer=()=>app({on:'Home',will:'Organize',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.orgEmpty().replace('class="scr"','class="scr late" style="animation:fin .5s ease var(--c1) both,fout .4s ease var(--c2) forwards"')+SCR.orgWait().replace('class="scr"','class="scr late" style="--sw:var(--c2)"'),pts:[[700,480],[105,297],[540,372]],cd:5.5,cdel:2.2,});
+APPS.organizer=()=>app({on:'Home',will:'Organize',screens:`<div class="scr gone">${SCR.blank().replace('<div class="scr">','').replace(/<\/div>$/,'')}</div>`+SCR.orgEmpty().replace('class="scr"','class="scr late" style="animation:fin .35s ease calc(var(--c1) + .2s) both,fout .2s ease var(--c2) forwards"')+SCR.orgWait().replace('class="scr"','class="scr late" style="--sw:var(--c2)"'),pts:[[700,480],[105,297],[540,372]],cd:5.5,cdel:2.2,});
 document.querySelectorAll('[data-app]').forEach(e=>e.insertAdjacentHTML('beforeend',APPS[e.dataset.app]()));
 
+/* The sentence under a headline follows it, whether the headline takes one line or two. */
+document.fonts.ready.then(()=>document.querySelectorAll('.scene').forEach(sc=>{
+ const h=sc.querySelector('.head.t'),b=sc.querySelector('.sub.t');
+ if(h&&b)b.style.top=(300+h.offsetHeight+34)+'px';
+}));
 /* ---------- scene player ---------- */
 const stage=document.getElementById('stage'),wrap=document.getElementById('wrap'),box=document.getElementById('box');
 const scenes=[...document.querySelectorAll('.scene')];
