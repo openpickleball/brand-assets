@@ -12,6 +12,7 @@ import { execFileSync } from 'child_process';
 //   ivory   the 16:9 YouTube video, light theme (1920x1080, 75 s)
 //   black   the 16:9 YouTube video, dark theme
 //   channel the YouTube channel logo (800 x 800 and 1600 x 1600)
+//   walk-ivory, walk-black  the walkthrough video (promo/walkthrough-*-1920x1080.mp4)
 // Needs ffmpeg on PATH and a Chromium browser. Set CHROME_PATH to override the browser.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = `${ROOT}/promo`;
@@ -111,23 +112,28 @@ if (mode === 'story') {
   }
 }
 
-if (mode === 'ivory' || mode === 'black') {
+const VIDEO = {
+  ivory: ['youtube', 'youtube'], black: ['youtube', 'youtube'],
+  'walk-ivory': ['walkthrough', 'walkthrough'], 'walk-black': ['walkthrough', 'walkthrough'],
+};
+if (VIDEO[mode]) {
+  const [page0, outName] = VIDEO[mode];
+  const theme = mode.endsWith('black') ? 'black' : 'ivory';
   const page = await browser.newPage({ viewport: { width: 2000, height: 1200 } });
-  await page.goto(`file://${ROOT}/drafts/open-promo-youtube.html`);
+  await page.goto(`file://${ROOT}/drafts/open-promo-${page0}.html`);
   await page.evaluate(theme => {
     playing = false;
     const st = document.getElementById('stage');
     st.classList.toggle('dark', theme === 'black'); st.classList.toggle('ivory', theme !== 'black');
     return document.fonts.ready;
-  }, mode);
+  }, theme);
   const total = await page.evaluate(() => total);
-  const dir = `${TMP}/youtube-${mode}`;
+  const dir = `${TMP}/${outName}-${theme}`;
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   const el = await page.$('#stage');
-  const frames = Math.floor(total * FPS);
-  let cur = -1;
-  for (let f = 0; f < frames; f++) {
-    const t = f / FPS;
+  // STILLS="scene:seconds,..." (scene numbers from 1) saves single frames to ${dir}-stills and skips the video.
+  const stills = process.env.STILLS ? process.env.STILLS.split(',').map(x => x.split(':').map(Number)) : null;
+  const frameAt = async (t) => {
     const info = await page.evaluate(t => { let i = 0; while (i < starts.length - 1 && t >= starts[i + 1]) i++; return { i, start: starts[i] }; }, t);
     if (info.i !== cur) {
       cur = info.i;
@@ -139,11 +145,26 @@ if (mode === 'ivory' || mode === 'black') {
       }, cur);
     }
     await page.evaluate(ms => window.__anims.forEach(a => { try { a.currentTime = ms; } catch (e) {} }), (t - info.start) * 1000);
-    await el.screenshot({ path: `${dir}/${String(f).padStart(5, '0')}.png` });
-    if (f % 150 === 0) console.log(mode, f, '/', frames);
+  };
+  let cur = -1;
+  if (stills) {
+    const sd = `${dir}-stills`; fs.rmSync(sd, { recursive: true, force: true }); fs.mkdirSync(sd, { recursive: true });
+    for (const [sc, sec] of stills) {
+      const st = await page.evaluate(n => starts[n - 1], sc);
+      await frameAt(st + sec);
+      await el.screenshot({ path: `${sd}/s${sc}-${sec}.png` });
+    }
+    console.log('stills in', sd);
+  } else {
+    const frames = Math.floor(total * FPS);
+    for (let f = 0; f < frames; f++) {
+      await frameAt(f / FPS);
+      await el.screenshot({ path: `${dir}/${String(f).padStart(5, '0')}.png` });
+      if (f % 150 === 0) console.log(mode, f, '/', frames);
+    }
+    encode(dir, `${OUT}/${outName}-${theme}-1920x1080.mp4`);
+    console.log(outName, theme, 'done');
   }
-  encode(dir, `${OUT}/youtube-${mode}-1920x1080.mp4`);
-  console.log('youtube', mode, 'done');
 }
 
 await browser.close();

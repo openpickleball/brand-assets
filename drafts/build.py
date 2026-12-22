@@ -11,6 +11,7 @@ PAIRS = [
     ("youtube-logo.html", "open-promo-youtube-logo.html"),
     ("youtube-banner.html", "open-promo-youtube-banner.html"),
     ("youtube-thumbnail.html", "open-promo-youtube-thumbnail.html"),
+    ("walkthrough.html", "open-promo-walkthrough.html"),
 ]
 MIME = {"woff2": "font/woff2", "svg": "image/svg+xml", "jpg": "image/jpeg"}
 

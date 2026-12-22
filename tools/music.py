@@ -429,6 +429,118 @@ def arrange_beats(total, chords, short, bpm, groove):
     wet *= sc
     return wet, dry
 
+def delay(buf, time, feedback=0.38, repeats=4, lp=3200):
+    """Ping-pong echo: each repeat is quieter, darker and on the other side."""
+    out = buf.copy(); d = int(time * SR); tap = buf.copy()
+    for r in range(1, repeats + 1):
+        tap = lowpass(tap[::-1], lp)
+        if d * r < buf.shape[1]:
+            out[:, d * r:] += tap[:, :-d * r] * feedback ** r
+    return out
+
+
+def epiano(freq, dur, vel=1.0, pan=0.5):
+    """Soft, slow-attack electric piano for the modern styles."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    idx = 0.9 * np.exp(-t / 0.5) + 0.12
+    y = np.sin(2 * np.pi * freq * t + idx * np.sin(2 * np.pi * freq * t))
+    y += 0.25 * np.sin(2 * np.pi * freq * 1.004 * t)
+    y *= np.exp(-t / 1.6) * env_ar(n, 0.012, min(0.25, dur / 3)) * vel * 0.9
+    return y * (1 - pan) * 1.4, y * pan * 1.4
+
+
+def rim(vel=1.0):
+    n = int(0.09 * SR); t = np.arange(n) / SR
+    y = np.sin(2 * np.pi * 1750 * t) * np.exp(-t / 0.008) * 0.5 + _band(n, 1500, 4500) * np.exp(-t / 0.012)
+    return y * vel * 0.5, y * vel * 0.45
+
+
+def sub808(freq, dur, vel=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    f = freq * (1 + 0.5 * np.exp(-t / 0.025))
+    y = np.tanh(1.6 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t / (dur * 0.9))
+    y *= env_ar(n, 0.006, min(0.12, dur / 3)) * vel
+    return y, y
+
+
+# Richer (7th and 9th) voicings for the same roots as the main chart.
+VOICING = {'D': ['F#3', 'A3', 'C#4', 'E4'], 'B': ['D3', 'F#3', 'A3', 'C#4'],
+           'G': ['B3', 'D4', 'F#4', 'A4'], 'A': ['G3', 'B3', 'D4', 'F#4']}
+
+
+def arrange_modern(total, chords, short, kind):
+    """kind 'glide': four-on-the-floor, offbeat keys. kind 'halftime': snare on three, long sub."""
+    n = int(total * SR)
+    dry = np.zeros((2, n)); keys = np.zeros((2, n)); lead = np.zeros((2, n))
+    beat = 0.5; step = beat / 4; kicks = []
+    long = total > 100  # the 144 s walkthrough: calm intro, a dip at the chapter break, a lift for the finish
+    end = 7.0 if short else (total - 8.0 if long else 67.0)
+    def energy(t):
+        if short:
+            return 1 if t < 4.0 else 2
+        if long:
+            return 1 if (t < 11 or 89 <= t < 93) else (3 if t >= end - 9 else 2)
+        if t < 15: return 1
+        if 45 <= t < 55: return 1
+        return 3 if (26 <= t < 38 or 55 <= t) else 2
+    i = 0
+    while i * step < end - 0.01:
+        t = i * step; pos = i % 16; bar = i // 16; lv = energy(t)
+        ch = chord_at(chords, t); root = hz(ch[0])
+        if root < 50: root *= 2
+        voice = [hz(x) for x in VOICING[ch[0][:-1]]]
+        sw = t + (0.018 if pos % 2 else 0)
+        if kind == 'glide':
+            # One steady pattern throughout: only the weight changes between sections.
+            if pos % 4 == 0 and (lv > 1 or pos in (0, 8)):
+                put(dry, kick(0.6), t, 0.8); kicks.append(t)
+            if lv > 1 and pos in (4, 12):
+                put(dry, rim(0.7), t, 0.55)
+            if pos % 4 == 2:
+                h = hat(0.45)
+                put(dry, (lowpass(h[0], 8000), lowpass(h[1], 8000)), t, 0.34)
+            if pos in (2, 10) and lv > 1:
+                put(dry, sub_note(root, step * (5 if pos == 2 else 4), 0.85), t, 0.6)
+            elif pos == 0 and lv == 1:
+                put(dry, sub_note(root, beat * 3, 0.8), t, 0.55)
+            if pos in (3, 10):
+                for j, f in enumerate(voice):
+                    put(keys, epiano(f, 0.6, 0.52, 0.3 + 0.13 * j), t + 0.006 * j, 0.34)
+        else:
+            if pos == 0 or (lv > 1 and pos == 10) or (lv == 3 and pos == 7 and bar % 2):
+                put(dry, kick(0.7), t, 0.8); kicks.append(t)
+            if pos == 8:
+                put(dry, clap(0.55), t, 0.62); put(dry, rim(0.6), t, 0.5)
+            if pos % 2 == 0:
+                put(dry, hat(0.45 if pos % 4 == 0 else 0.3), t, 0.42)
+            elif lv == 3 and pos in (13, 15):
+                put(dry, hat(0.22), sw, 0.42)
+            if pos == 0:
+                put(dry, sub808(root, beat * 2.4, 0.8), t, 0.55)
+            if pos == 10 and lv > 1:
+                put(dry, sub808(root * 1.5, beat * 1.1, 0.6), t, 0.45)
+            if pos == 0 and bar % 1 == 0:
+                for j, f in enumerate(voice):
+                    put(keys, epiano(f, beat * 3.6, 0.5, 0.25 + 0.16 * j), t + 0.022 * j, 0.36)
+        # a sparse two-bar pluck motif, echoed
+        motif = {0: 3, 3: 2, 6: 1, 22: 2, 28: 3} if kind == 'glide' else {4: 1, 7: 2, 12: 3, 20: 2}
+        m = i % 32
+        if lv > 1 and m in motif:
+            g = 0.34 if kind == 'glide' else 0.42
+            put(lead, pluck(voice[motif[m]] * 2, dur=0.9, vel=0.55, pan=0.4 + 0.2 * (m % 2)), t, g)
+        i += 1
+    ch = chord_at(chords, min(end, total - 0.1))
+    for j, f in enumerate([hz(x) for x in VOICING[ch[0][:-1]]]):
+        put(keys, epiano(f, total - end, 0.7, 0.25 + 0.16 * j), end + 0.015 * j, 0.4)
+    put(dry, sub808(hz(ch[0]) * (2 if hz(ch[0]) < 50 else 1), total - end, 0.7), end, 0.45)
+    wet = keys + (delay(lead, beat * 0.75, feedback=0.3, repeats=3, lp=2600) if kind == 'glide'
+                  else delay(lead, beat * 0.75))
+    sc = np.ones(n)
+    for kt in kicks:
+        i0 = int(kt * SR); m = min(int(0.3 * SR), n - i0)
+        if m > 0: sc[i0:i0 + m] *= 1 - 0.45 * np.exp(-np.arange(m) / (0.1 * SR))
+    return wet * sc, dry
+
 which = sys.argv[1]
 OUT = sys.argv[2]
 style = sys.argv[3] if len(sys.argv) > 3 else 'a'
@@ -457,6 +569,12 @@ if which == 'youtube':
         (68.2, 'D5', 0.85, 0.5), (69.2, 'A5', 0.55, 0.4), (71.0, 'F#5', 0.45, 0.6),
     ]
     total, fo, fi, short = 75, 4.0, 1.5, False
+elif which == 'walkthrough':
+    cyc = [['D2', 'D3', 'F#3', 'A3', 'E4'], ['B1', 'B2', 'D3', 'F#3', 'C#4'], ['G2', 'D3', 'B3', 'F#4'], ['A2', 'E3', 'A3', 'D4', 'E4']]
+    chords = [(0, 12, ['D2', 'D3', 'A3', 'E4'])] + [(12 * k, 12 * (k + 1), cyc[(k - 1) % 4]) for k in range(1, 11)]
+    chords += [(132, 136, cyc[2]), (136, 144, ['D2', 'D3', 'F#3', 'A3', 'D4'])]
+    bells = []
+    total, fo, fi, short = 144, 4.0, 0.05, False
 else:
     chords = [(0, 4.1, ['D2', 'D3', 'A3', 'E4']), (4.1, 9, ['D2', 'D3', 'F#3', 'A3', 'D4'])]
     bells = [(2.6, 'D5', 0.75, 0.5), (4.2, 'A5', 0.85, 0.5), (6.0, 'F#5', 0.45, 0.6)]
@@ -480,3 +598,8 @@ elif style == 'f':
     low = [(t0, (nm[:-1] + str(int(nm[-1]) - 1)) if int(nm[-1]) >= 5 else nm, v, p) for t0, nm, v, p in bells]
     render(total, chords, low, OUT, fade_out=fo, fade_in=0.05, pad_gain=0.16, bell_gain=0.46,
            bell_fn=marimba, extra=wet, dry_extra=dry * 0.9, rev=0.3, ir_lp=3000, master_lp=9500)
+elif style in ('g', 'h'):
+    wet, dry = arrange_modern(total, chords, short, 'glide' if style == 'g' else 'halftime')
+    render(total, chords, [], OUT, fade_out=fo, fade_in=0.05, pad_gain=0.2,
+           extra=wet, dry_extra=dry * 0.8, rev=0.34,
+           ir_lp=(2900 if style == 'g' else 3400), master_lp=(7600 if style == 'g' else 10500))

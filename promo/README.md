@@ -18,14 +18,16 @@ The copy comes from the public site (openpb.org). If the site's copy changes, ch
 | `promo/*.png` | 8 images at 1080 x 1350: a post and a 3-slide carousel, each in black and ivory |
 | `promo/reveal-*-with-score.mp4` | 9 s vertical reveal video with music, 1080 x 1920, black and ivory. For Reels, Shorts and TikTok |
 | `promo/youtube-*-with-score.mp4` | 75 s explainer with music, 1920 x 1080, black and ivory |
-| `promo/reveal-*.mp4`, `promo/youtube-*.mp4` | The same videos without sound (masters) |
+| `promo/walkthrough-*-with-score.mp4` | 2 min 24 s walkthrough for players and organizers with music (Glide), 1920 x 1080, black and ivory. Simplified rebuilt screens, not app footage. See [The walkthrough video](#the-walkthrough-video) |
+| `promo/walkthrough-description.md` | The YouTube title, description, chapters and pinned comment for the walkthrough |
+| `promo/reveal-*.mp4`, `promo/youtube-*.mp4`, `promo/walkthrough-*-1920x1080.mp4` | The same videos without sound (masters) |
 | `promo/youtube-channel/` | YouTube channel logo (the white OPEN mark on black, 800 x 800 and 1600 x 1600 PNG; YouTube crops it to a circle, and the mark stays well inside) and the channel banner (2560 x 1440, black and ivory; the ball only, no text. Its top and first holes sit in the 1546 x 423 center area that every device shows) |
-| `promo/audio/` | Six score options as MP3, each in a 75 s and a 9 s length, with the music [license](audio/LICENSE.md) (CC BY 4.0) |
+| `promo/audio/` | Score options as MP3 (A to F in a 75 s and a 9 s length, G and H in 75 s, and Glide at 144 s for the walkthrough), with the music [license](audio/LICENSE.md) (CC BY 4.0) |
 | `promo/music-previews/` | Ivory videos with each score option attached, for comparing |
 | `drafts/` | The editable sources (HTML) and `build.py` |
 | `tools/` | Render and music scripts, and `mux-score.sh` |
 
-The `*-with-score.mp4` files are the finished videos, with the chosen score (option F, Bounce) attached. The other `.mp4` files in `promo/` are the silent masters. See [Music](#music).
+The `*-with-score.mp4` files are the finished videos. The 75 s video and the 9:16 reveals carry option F (Bounce). The walkthrough carries option G (Glide). The other `.mp4` files in `promo/` are the silent masters. See [Music](#music).
 
 ## Design rules used
 
@@ -39,7 +41,7 @@ The `*-with-score.mp4` files are the finished videos, with the chosen score (opt
 ## How the content is made
 
 ```
-drafts/index.html, drafts/youtube.html     editable sources (relative asset paths)
+drafts/index.html, drafts/youtube.html, drafts/walkthrough.html     editable sources (relative asset paths)
         |  python3 drafts/build.py
         v
 drafts/open-promo-drafts.html, drafts/open-promo-youtube.html     standalone, assets embedded
@@ -71,6 +73,8 @@ node tools/render.mjs images   # the 8 PNGs
 node tools/render.mjs story    # the two 9:16 videos (about 2 minutes)
 node tools/render.mjs ivory    # the YouTube video, light (about 10 minutes)
 node tools/render.mjs black    # the YouTube video, dark
+node tools/render.mjs walk-ivory   # the walkthrough video, light (about 15 minutes)
+node tools/render.mjs walk-black   # the walkthrough video, dark
 node tools/render.mjs channel  # the YouTube channel logo and banners (needs the standalone build first)
 ```
 
@@ -91,11 +95,38 @@ Frames go to a temporary folder (`FRAMES_DIR` to change). The YouTube render is 
 
 The status ("not live yet", "demonstration ratings") appears only in scene 6, on purpose, so it is said once and clearly.
 
+## The walkthrough video
+
+A 2 min 24 s tour of OPEN for players and organizers, with no voiceover. It is built to last, because the app is still changing. It does not use app footage. The screens are simplified rebuilt sketches in `drafts/walkthrough.html`, made of placeholder bars with a moving cursor, so they show where things are and how they connect, not what they look like today.
+
+- The only real words on the sketches are the four nav names (Home, Record, Players, Organize) and a few buttons. If those change, edit the file and re-render.
+- No numbers, dates, ratings or version names. Anything that goes stale (the demonstration ratings, the accounts that will be erased before the pilot) is in [walkthrough-description.md](walkthrough-description.md) and the pinned comment, which can be edited on YouTube with no re-render.
+- Only things true today, or worded with "will" (apps sending results). The screens are sketches, and the description says so.
+- It uses the same closing slide as the 75 s video.
+
+| # | Scene | Time | On screen |
+|---|-------|------|-----------|
+| 1 | Intro | 7 s | "How OPEN works." |
+| 2 | Chapter | 4 s | "For players" |
+| 3 | Sign up | 11 s | "Make a free account." |
+| 4 | Record | 12 s | "Record your match." A league or tournament organizer can upload the results |
+| 5 | Confirm | 12 s | "Both teams confirm." Dispute before you confirm |
+| 6 | Rated | 10 s | A confirmed match goes through the open code and becomes a rating |
+| 7 | Profile | 12 s | "See where you stand." |
+| 8 | Players | 10 s | "Find any player." Compare records |
+| 9 | Your data | 11 s | "It is your data." Download it or delete the account |
+| 10 | Chapter | 4 s | "For organizers" |
+| 11 | Set up | 11 s | "Set up as an organizer." OPEN verifies it |
+| 12 | Events | 10 s | "Create your events." |
+| 13 | Results | 11 s | "Send your results." Upload a file or add matches one by one |
+| 14 | No fees | 10 s | No fees. No lock-in. No premium tier. Apps will be able to send results too |
+| 15 | Call to action | 9 s | "Want to know more? openpb.org (arrow). Get updates. Join in. Help build it." |
+
 ## Music
 
-**Chosen: option F, Bounce** (warm version). It is attached to the finished videos.
+**Chosen: option F, Bounce** (warm version) for the 75 s video and the reveals. **Option G, Glide** for the walkthrough.
 
-The scores are original, synthesized by `tools/music.py` (D and E add synthesized drums and bass) (no samples or third-party music, so no licensing). A, B and C proved too calm for a sports audience (feedback: "feels like meditation"), so D and E were added with real drums and tempo. All six use the same chords and are timed to the YouTube scenes: notes land as each step, promise and involvement row appears, and the track resolves on the call to action.
+The scores are original, synthesized by `tools/music.py` (D and E add synthesized drums and bass) (no samples or third-party music, so no licensing). A, B and C proved too calm for a sports audience (feedback: "feels like meditation"), so D and E were added with real drums and tempo. A to F use the same chords and are timed to the YouTube scenes: notes land as each step, promise and involvement row appears, and the track resolves on the call to action.
 
 | Option | Feel |
 | ------ | ---- |
@@ -105,6 +136,8 @@ The scores are original, synthesized by `tools/music.py` (D and E add synthesize
 | D · Drive | 120 bpm. Four-on-the-floor kick, claps, bass and bright plucks, with risers and hits on the scene changes. The most energetic |
 | E · Groove | 90 bpm. A swung, laid-back beat with syncopated bass and warm keys stabs. Rhythmic but relaxed |
 | F · Bounce | 120 bpm. Playful but polished: warm marimba, bouncy bass, soft finger snaps, shaker and bongos, with a little marimba run into each later scene change. A brighter earlier take is kept as `option-f-bounce-bright`. Inspired by the light, friendly feel of casual sports-game music, with an original tune |
+| G · Glide | 120 bpm. A cooler, modern feel: a steady kick, rim, soft offbeat hats, a soft electric piano and a short plucked motif with a dark echo. Highs are kept low. A first take is kept as `option-g-glide-first`. The walkthrough uses a 144 s version (`tools/music.py walkthrough <out.wav> g`) |
+| H · Halftime | 120 bpm. A halftime groove with a long sub bass and a snare on three. Brighter than Glide. Not used |
 
 ```bash
 # regenerate one option (a to e) at both lengths
@@ -129,5 +162,5 @@ These were checked by loudness and level measurements only. Listen before choosi
 ## Still open
 
 - Confirm logo and name permission.
-- Optional: a voiceover or captions file made from the scene script above.
+- Optional: a voiceover or captions file made from the scene scripts above.
 - The 9:16 reveal and the carousel do not include a call to action. Add the openpb.org line in the caption or description when posting.
