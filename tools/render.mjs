@@ -77,6 +77,7 @@ if (mode === 'channel') {
   await tp.goto(`file://${ROOT}/drafts/open-promo-youtube-thumbnail.html`);
   await tp.evaluate(() => document.fonts.ready);
   await (await tp.$('#thumb')).screenshot({ path: `${dir0}/youtube-thumbnail-ivory-1280x720.png` });
+  await (await tp.$('#thumb-walk')).screenshot({ path: `${dir0}/youtube-thumbnail-walkthrough-ivory-1280x720.png` });
   await tp.close();
   console.log('channel logo, banner and thumbnail');
 }
