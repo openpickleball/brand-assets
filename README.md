@@ -1,6 +1,6 @@
 # brand-assets
 
-Logos, colors, fonts, and images for OPEN, the Open Pickleball Evaluation Network. Use them for promotional materials, slides, posters, and press.
+Logos, colors, fonts, and images for OPEN, the Open Pickleball Evaluation Network. The [brand guidelines](GUIDELINES.md) say how you may use them.
 
 ## Before you use anything here
 

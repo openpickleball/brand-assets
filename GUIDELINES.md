@@ -18,7 +18,7 @@ You may use the name to:
 - Link to openpb.org or OPEN's repositories.
 - Say truthfully that you support OPEN, contribute to it, use its software, or send results to it.
 - Say truthfully that your software works with OPEN's API, or is based on OPEN's code.
-- Say that your software is compatible with a published version of the OPEN rating spec, if it is. Name the version. No official version exists yet, so nobody can say this today.
+- Say that your software is compatible with a published version of the OPEN rating spec, if it is. Name the version. Compatible is your own claim. It doesn't mean OPEN has approved your tool or that it can show an OPEN rating. No official version exists yet, so nobody can say this today.
 
 You may use an unchanged logo from the `logo/` folder:
 
@@ -26,15 +26,17 @@ You may use an unchanged logo from the `logo/` folder:
 - As a link to openpb.org.
 - Next to a true statement that you support OPEN, contribute to it, or send results to it. Keep it smaller than your own name or logo.
 
-You may share OPEN's finished images and videos from `promo/`, and the social share image, whole and unchanged, to tell people about OPEN.
+You may share these files whole and unchanged to tell people about OPEN: the images directly in `promo/`, the videos there with names ending in `-with-score.mp4`, and the social share image. This doesn't include the files in `promo/youtube-channel/` or `promo/music-previews/`.
 
 ## What needs permission
 
+If a use is on this list, it needs permission, even if the list above seems to allow it.
+
 - Merchandise, whether sold or given away.
 - Using the name or logo in paid advertising or sponsorship.
-- Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project.
+- Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services can't get this permission.
 - Saying or suggesting that OPEN is a partner, sponsor or endorser.
-- Changing the logo, combining it with another logo, or editing OPEN's promo images and videos.
+- Changing the logo, merging it with another logo into one design, or editing OPEN's promo images and videos.
 - Any use of the logo not listed above.
 
 ## How to ask
@@ -56,7 +58,7 @@ If you publish a modified version, or run a public service from OPEN's code, cha
 - Don't call it official, or call an adapted spec the OPEN rating spec.
 - Don't show an OPEN rating unless the board has decided that your tool conforms to the official spec.
 
-You don't need to rename anything to run a private copy, test it, or keep a public fork on GitHub for contributing back. Always keep the copyright, license and attribution notices that the licenses require.
+You don't need to rename anything to run a private copy, test it, or keep a public fork on GitHub for contributing back. You may mirror or package unchanged code under its original package name if you link to OPEN's repository and say the copy isn't official. Always keep the copyright, license and attribution notices that the licenses require.
 
 ## Using the logo
 
@@ -70,4 +72,4 @@ If you break these guidelines by mistake, we'll ask you to fix it first. To repo
 
 ## About these guidelines
 
-These guidelines are not a license for the files in this repository. [LICENSE.md](LICENSE.md) says which terms apply to each file. The name and logo stay with the project, and nothing here transfers any right in them. The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md) and [governance](https://github.com/openpickleball/.github/blob/main/GOVERNANCE.md) documents take precedence if they conflict with this page. The guidelines can change, and the current version is the one on the `main` branch.
+These guidelines give you permission for the uses listed under "What you can do without asking", including copying the files for those uses. They don't put the files under an open license or give any other rights. [LICENSE.md](LICENSE.md) says which terms apply to each file. The name and logo stay with the project, and nothing here transfers any right in them. The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md) and [governance](https://github.com/openpickleball/.github/blob/main/GOVERNANCE.md) documents take precedence if they conflict with this page. The guidelines can change, and the current version is the one on the `main` branch.
