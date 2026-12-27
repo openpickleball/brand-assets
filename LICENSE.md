@@ -7,11 +7,12 @@ The files in this repository are under different terms. This file says which ter
 | `logo/`, `icons/`, and `images/open-social-share-1200x630.jpg` | Not licensed. They show the OPEN name or mark. [GUIDELINES.md](GUIDELINES.md) says which uses are allowed (see below). |
 | The horizon artwork: `images/horizon-*.jpg` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in `LICENSE-CC-BY-4.0` |
 | `fonts/` | The SIL Open Font License 1.1, in `fonts/OFL-InstrumentSans.txt` and `fonts/OFL-KronaOne.txt` |
-| `colors.json`, `README.md`, `GUIDELINES.md`, `docs/`, and this file | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in `LICENSE-CC-BY-4.0` |
-| The workflows in `.github/` | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), in `LICENSE-APACHE` |
+| `colors.json`, `docs/`, and every Markdown (`.md`) file in this repository, including this one | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in `LICENSE-CC-BY-4.0` |
+| The workflows and the Dependabot configuration in `.github/` | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), in `LICENSE-APACHE` |
 | The music in `promo/audio/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in `LICENSE-CC-BY-4.0`. See `promo/audio/LICENSE.md` for how to credit it. |
 | The images and videos in `promo/` | Not licensed. They show the OPEN name or mark. [GUIDELINES.md](GUIDELINES.md) says which uses are allowed (see below). |
 | `drafts/` and `tools/` | Not licensed yet. A license for this code has not been chosen. |
+| `LICENSE-APACHE` and `LICENSE-CC-BY-4.0` | The standard license texts, copied here for reference. They are not OPEN's work. |
 
 ## The OPEN name, mark, and logo
 
