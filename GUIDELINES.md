@@ -30,11 +30,11 @@ You may share these files whole and unchanged to tell people about OPEN: the ima
 
 ## What needs permission
 
-If a use is on this list, it needs permission, even if the list above seems to allow it.
+If a use is on this list, it needs permission, even if the list above seems to allow it. The only exception is the private copies, contribution forks, mirrors and packages described under "Forks and modified versions", which can keep the name and logo they came with.
 
 - Merchandise, whether sold or given away.
 - Using the name or logo in paid advertising or sponsorship.
-- Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services can't get this permission. Mirrors and packages of unchanged code that follow the forks section below don't need it.
+- Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services can't get this permission.
 - Saying or suggesting that OPEN is a partner, sponsor or endorser.
 - Changing the logo, merging it with another logo into one design, or editing OPEN's promo images and videos.
 - Any use of the logo not listed above.
