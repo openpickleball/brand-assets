@@ -34,7 +34,7 @@ If a use is on this list, it needs permission, even if the list above seems to a
 
 - Merchandise, whether sold or given away.
 - Using the name or logo in paid advertising or sponsorship.
-- Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services can't get this permission.
+- Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services run from OPEN's code can't get this permission.
 - Saying or suggesting that OPEN is a partner, sponsor or endorser.
 - Changing the logo, merging it with another logo into one design, or editing OPEN's promo images and videos.
 - Any use of the logo not listed above.

@@ -60,7 +60,7 @@ Domain skills: humanizer, invoke (public copy for non-technical readers). All co
 >
 > - Merchandise, whether sold or given away.
 > - Using the name or logo in paid advertising or sponsorship.
-> - Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services can't get this permission.
+> - Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services run from OPEN's code can't get this permission.
 > - Saying or suggesting that OPEN is a partner, sponsor or endorser.
 > - Changing the logo, merging it with another logo into one design, or editing OPEN's promo images and videos.
 > - Any use of the logo not listed above.
@@ -111,7 +111,7 @@ Domain skills: humanizer, invoke (public copy for non-technical readers). All co
 - A grant that is too broad is hard to take back once people rely on it. The logo grants are therefore a closed list; anything else needs permission.
 - Uses governance reserves for the board (deciding conformance, declaring a rating official) must not appear to be the steward's to grant.
 - AGPL and Apache-2.0 notices must survive rebranding, so the text says to keep them.
-- After approval, a few sentences were reworded to remove contradictions between the approved edits, with no change of policy.
+- The user approved eight further edits after the first review. A few sentences were then reworded to remove contradictions between them, with no change of policy.
 - Not done: trademark registration, legal review, and edits to `openpickleball/.github` (its `LICENSING.md` and roadmap could link here later).
 
 ## Proof
