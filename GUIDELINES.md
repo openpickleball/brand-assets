@@ -34,7 +34,7 @@ If a use is on this list, it needs permission, even if the list above seems to a
 
 - Merchandise, whether sold or given away.
 - Using the name or logo in paid advertising or sponsorship.
-- Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services can't get this permission.
+- Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services can't get this permission. Mirrors and packages of unchanged code that follow the forks section below don't need it.
 - Saying or suggesting that OPEN is a partner, sponsor or endorser.
 - Changing the logo, merging it with another logo into one design, or editing OPEN's promo images and videos.
 - Any use of the logo not listed above.
@@ -72,4 +72,4 @@ If you break these guidelines by mistake, we'll ask you to fix it first. To repo
 
 ## About these guidelines
 
-These guidelines give you permission for the uses listed under "What you can do without asking", including copying the files for those uses. They don't put the files under an open license or give any other rights. [LICENSE.md](LICENSE.md) says which terms apply to each file. The name and logo stay with the project, and nothing here transfers any right in them. The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md) and [governance](https://github.com/openpickleball/.github/blob/main/GOVERNANCE.md) documents take precedence if they conflict with this page. The guidelines can change, and the current version is the one on the `main` branch.
+These guidelines give you permission for the uses listed under "What you can do without asking" and for what "Forks and modified versions" says you may do, including copying the files for those uses. They don't put the files under an open license or give any other rights. [LICENSE.md](LICENSE.md) says which terms apply to each file. The name and logo stay with the project, and nothing here transfers any right in them. The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md) and [governance](https://github.com/openpickleball/.github/blob/main/GOVERNANCE.md) documents take precedence if they conflict with this page. The guidelines can change, and the current version is the one on the `main` branch.

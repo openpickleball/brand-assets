@@ -1,6 +1,6 @@
 # brand-assets
 
-Logos, colors, fonts, and images for OPEN, the Open Pickleball Evaluation Network. The [brand guidelines](GUIDELINES.md) say how you may use them.
+Logos, colors, fonts, and images for OPEN, the Open Pickleball Evaluation Network. The [brand guidelines](GUIDELINES.md) say how you may use the name and logo, and [LICENSE.md](LICENSE.md) gives the terms for each file.
 
 ## Before you use anything here
 

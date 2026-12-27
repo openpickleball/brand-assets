@@ -17,7 +17,7 @@ Domain skills: humanizer, invoke (public copy for non-technical readers). All co
 ## Files that change
 
 - `GUIDELINES.md` (new): the text below.
-- `README.md`: "Before you use anything here" links to the guidelines and summarizes them in one or two sentences. Keep the logo rules, and link to the guidelines from them. Add `GUIDELINES.md` and `docs/` to the contents table. In line 3, replace "Use them for promotional materials, slides, posters, and press." with: The [brand guidelines](GUIDELINES.md) say how you may use them.
+- `README.md`: "Before you use anything here" links to the guidelines and summarizes them in one or two sentences. Keep the logo rules, and link to the guidelines from them. Add `GUIDELINES.md` and `docs/` to the contents table. In line 3, replace "Use them for promotional materials, slides, posters, and press." with: The [brand guidelines](GUIDELINES.md) say how you may use the name and logo, and [LICENSE.md](LICENSE.md) gives the terms for each file.
 - `LICENSE.md`: the name and logo section says no license covers them and that `GUIDELINES.md` says which uses are allowed. Remove the "until" sentence. The social share image and every other file showing the name or mark follow the guidelines. Point the "Not licensed" rows to them. Add `GUIDELINES.md` and `docs/` to the CC BY 4.0 row.
 - `promo/README.md`: replace the "until" bullet, and remove the "Confirm logo and name permission" item because the new bullet settles it. OPEN's own channels are cleared; anyone else follows the guidelines.
 - `promo/audio/LICENSE.md`: point the name and logo bullet to the guidelines.
@@ -60,7 +60,7 @@ Domain skills: humanizer, invoke (public copy for non-technical readers). All co
 >
 > - Merchandise, whether sold or given away.
 > - Using the name or logo in paid advertising or sponsorship.
-> - Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services can't get this permission.
+> - Using OPEN in the name of a product, company, event, league, domain or social media account in a way that refers to this project. Forks, modified versions and public services can't get this permission. Mirrors and packages of unchanged code that follow the forks section below don't need it.
 > - Saying or suggesting that OPEN is a partner, sponsor or endorser.
 > - Changing the logo, merging it with another logo into one design, or editing OPEN's promo images and videos.
 > - Any use of the logo not listed above.
@@ -98,7 +98,7 @@ Domain skills: humanizer, invoke (public copy for non-technical readers). All co
 >
 > ## About these guidelines
 >
-> These guidelines give you permission for the uses listed under "What you can do without asking", including copying the files for those uses. They don't put the files under an open license or give any other rights. [LICENSE.md](LICENSE.md) says which terms apply to each file. The name and logo stay with the project, and nothing here transfers any right in them. The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md) and [governance](https://github.com/openpickleball/.github/blob/main/GOVERNANCE.md) documents take precedence if they conflict with this page. The guidelines can change, and the current version is the one on the `main` branch.
+> These guidelines give you permission for the uses listed under "What you can do without asking" and for what "Forks and modified versions" says you may do, including copying the files for those uses. They don't put the files under an open license or give any other rights. [LICENSE.md](LICENSE.md) says which terms apply to each file. The name and logo stay with the project, and nothing here transfers any right in them. The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md) and [governance](https://github.com/openpickleball/.github/blob/main/GOVERNANCE.md) documents take precedence if they conflict with this page. The guidelines can change, and the current version is the one on the `main` branch.
 
 ## Order of work
 
@@ -111,6 +111,7 @@ Domain skills: humanizer, invoke (public copy for non-technical readers). All co
 - A grant that is too broad is hard to take back once people rely on it. The logo grants are therefore a closed list; anything else needs permission.
 - Uses governance reserves for the board (deciding conformance, declaring a rating official) must not appear to be the steward's to grant.
 - AGPL and Apache-2.0 notices must survive rebranding, so the text says to keep them.
+- After approval, three sentences were reworded to remove contradictions between the approved edits, with no change of policy.
 - Not done: trademark registration, legal review, and edits to `openpickleball/.github` (its `LICENSING.md` and roadmap could link here later).
 
 ## Proof
