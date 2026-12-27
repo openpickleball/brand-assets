@@ -4,7 +4,7 @@ Social images, short videos and a longer YouTube video for OPEN, with the script
 
 ## Before you publish
 
-- The OPEN name and logo need permission until brand guidelines are published (see the [root README](../README.md)). These files carry no "draft" marking, so confirm clearance first.
+- OPEN may post these files on its own channels. Anyone else follows the [brand guidelines](../GUIDELINES.md), which say what you may share without asking and what needs permission.
 - Only say what is true today. No OPEN rating is live. The app is open to players, but every rating in it is a demonstration rating. Promises about the future use "will". Add nothing about the rating method, accuracy, player numbers or a roadmap with dates.
 - Never name or compare against another rating system.
 - Copy style (from the frontend's `site/PRODUCT.md`): short plain sentences, no emojis, no em dashes, "open-source" with a hyphen, and "player", "match" and "organizer" instead of "user".
@@ -161,6 +161,5 @@ These were checked by loudness and level measurements only. Listen before choosi
 
 ## Still open
 
-- Confirm logo and name permission.
 - Optional: a voiceover or captions file made from the scene scripts above.
 - The 9:16 reveal and the carousel do not include a call to action. Add the openpb.org line in the caption or description when posting.

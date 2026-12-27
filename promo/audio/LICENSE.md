@@ -20,7 +20,7 @@ Add that line where people will see it, such as a video description or credits, 
 
 ## What this does not cover
 
-- **The OPEN name and logo.** They are not open-licensed. See the [OPEN licensing page](https://github.com/openpickleball/.github/blob/main/LICENSING.md). The promo videos show the name and logo, so reusing a whole video needs permission for those. The music license does not give it.
+- **The OPEN name and logo.** They are not open-licensed, and the music license gives no right to use them. The promo videos show the name and logo, so sharing or reusing a video follows the [brand guidelines](../../GUIDELINES.md). See also the [OPEN licensing page](https://github.com/openpickleball/.github/blob/main/LICENSING.md).
 - **Fonts, images and other files** in this repository. They have their own terms (for example, the fonts are under the SIL Open Font License, with texts in `fonts/`).
 - **The generating code,** `tools/music.py`. It has no license set yet.
 

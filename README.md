@@ -4,7 +4,7 @@ Logos, colors, fonts, and images for OPEN, the Open Pickleball Evaluation Networ
 
 ## Before you use anything here
 
-The OPEN name and logo are not covered by an open license. Using them needs permission until brand guidelines are published here ([#2](https://github.com/openpickleball/brand-assets/issues/2)). If you are not sure, ask first by opening an issue.
+The OPEN name and logo are not covered by an open license. The [brand guidelines](GUIDELINES.md) say which uses are fine without asking, which need permission, and what forks may call themselves. If you are not sure, ask first by opening an issue.
 
 The horizon artwork is under CC BY 4.0, and the fonts are under the SIL Open Font License. [LICENSE.md](LICENSE.md) says which terms apply to each file. See also [how OPEN is licensed](https://github.com/openpickleball/.github/blob/main/LICENSING.md).
 
@@ -12,8 +12,9 @@ Only say what is true today. No OPEN rating is live yet, so do not present anyth
 
 ## What is here
 
-| Folder | Contents |
-| ------ | -------- |
+| File or folder | Contents |
+| -------------- | -------- |
+| `GUIDELINES.md` | How you may use the OPEN name, mark and logo |
 | `logo/` | The OPEN mark as SVG in four colors: white, black, ivory, and ink (`#17150f`) |
 | `icons/` | App and browser icon: SVG, 48 px favicon, 180 px touch icon, 192 and 512 px app icons, 512 px maskable icon |
 | `images/` | Social share image (1200 x 630) and the horizon artwork in wide, landscape, and portrait crops |
@@ -22,12 +23,15 @@ Only say what is true today. No OPEN rating is live yet, so do not present anyth
 | `promo/` | Finished social images, videos and score options, with a [README](promo/README.md) on how they were made |
 | `drafts/` | Editable HTML sources for the promo content and the build script |
 | `tools/` | Render, music and mux scripts for the promo content |
+| `docs/` | Plans for changes to this repository |
 
 ## Which logo to use
 
 - On a black or dark background: `open-mark-white.svg` or `open-mark-ivory.svg`.
 - On an ivory or white background: `open-mark-ink.svg` or `open-mark-black.svg`.
 - Keep clear space around the mark of at least a quarter of its width. Do not stretch, rotate, recolor, or add effects.
+
+The [brand guidelines](GUIDELINES.md) say where you may use it.
 
 ## Type
 

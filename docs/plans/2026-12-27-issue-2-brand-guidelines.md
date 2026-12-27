@@ -19,7 +19,7 @@ Domain skills: humanizer, invoke (public copy for non-technical readers). All co
 - `GUIDELINES.md` (new): the text below.
 - `README.md`: "Before you use anything here" links to the guidelines and summarizes them in one or two sentences. Keep the logo rules, and link to the guidelines from them. Add `GUIDELINES.md` and `docs/` to the contents table.
 - `LICENSE.md`: the name and logo section says no license covers them and that `GUIDELINES.md` says which uses are allowed. Remove the "until" sentence. The social share image and every other file showing the name or mark follow the guidelines. Point the "Not licensed" rows to them. Add `GUIDELINES.md` and `docs/` to the CC BY 4.0 row.
-- `promo/README.md`: replace the "until" bullet and the "Confirm logo and name permission" item. OPEN's own channels are cleared; anyone else follows the guidelines.
+- `promo/README.md`: replace the "until" bullet, and remove the "Confirm logo and name permission" item because the new bullet settles it. OPEN's own channels are cleared; anyone else follows the guidelines.
 - `promo/audio/LICENSE.md`: point the name and logo bullet to the guidelines.
 
 ## Proposed text of GUIDELINES.md
